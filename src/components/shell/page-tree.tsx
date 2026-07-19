@@ -45,9 +45,9 @@ function PageTreeItem({
       <div
         style={{ paddingLeft: `${depth * 16 + 4}px` }}
         className={cn(
-          'flex w-full items-center gap-1 rounded-[0.75rem] pr-3 text-label-md transition-[color,background-color,filter] duration-200 has-[button:active]:brightness-90',
+          'flex w-full items-center gap-1 rounded-full pr-3 text-label-md transition-[color,background-color,filter] duration-200 has-[button:active]:brightness-90',
           isActive
-            ? 'bg-brand text-on-brand font-medium'
+            ? 'bg-primary text-primary-foreground font-medium'
             : 'text-foreground hover:bg-accent hover:text-accent-foreground',
         )}
       >

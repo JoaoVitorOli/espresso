@@ -25,8 +25,6 @@
   --color-background: #131313;
   --color-on-background: #e5e2e1;
 
-  --color-primary: #ffffff;
-  --color-on-primary: #283500;
   --color-primary-container: #c3f400;
   --color-on-primary-container: #556d00;
   --color-inverse-primary: #506600;
@@ -58,8 +56,8 @@
   --color-error-container: #93000a;
   --color-on-error-container: #ffdad6;
 
-  --color-brand: #ccff00;
-  --color-on-brand: #0a0a0a;
+  --color-primary: #ccff00;
+  --color-primary-foreground: #0a0a0a;
 
   --color-foreground: var(--color-on-surface);
 
@@ -80,36 +78,36 @@
 
   --color-border: var(--color-surface-container-high);
   --color-input: var(--color-surface-container-lowest);
-  --color-ring: var(--color-brand);
+  --color-ring: var(--color-primary);
 
-  --text-display-lg: 48px;
-  --text-display-lg--line-height: 56px;
+  --text-display-lg: 42px;
+  --text-display-lg--line-height: 50px;
   --text-display-lg--font-weight: 700;
   --text-display-lg--letter-spacing: -0.02em;
 
-  --text-headline-lg: 32px;
-  --text-headline-lg--line-height: 40px;
+  --text-headline-lg: 28px;
+  --text-headline-lg--line-height: 36px;
   --text-headline-lg--font-weight: 600;
   --text-headline-lg--letter-spacing: -0.01em;
 
-  --text-headline-md: 24px;
-  --text-headline-md--line-height: 32px;
+  --text-headline-md: 21px;
+  --text-headline-md--line-height: 28px;
   --text-headline-md--font-weight: 600;
 
-  --text-body-lg: 18px;
-  --text-body-lg--line-height: 28px;
+  --text-body-lg: 16px;
+  --text-body-lg--line-height: 25px;
   --text-body-lg--font-weight: 400;
 
-  --text-body-md: 16px;
-  --text-body-md--line-height: 24px;
+  --text-body-md: 14px;
+  --text-body-md--line-height: 21px;
   --text-body-md--font-weight: 400;
 
-  --text-label-md: 14px;
-  --text-label-md--line-height: 20px;
+  --text-label-md: 13px;
+  --text-label-md--line-height: 18px;
   --text-label-md--font-weight: 500;
 
-  --text-label-sm: 12px;
-  --text-label-sm--line-height: 16px;
+  --text-label-sm: 11px;
+  --text-label-sm--line-height: 15px;
   --text-label-sm--font-weight: 600;
   --text-label-sm--letter-spacing: 0.02em;
 
