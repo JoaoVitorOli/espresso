@@ -1,6 +1,10 @@
 # CLAUDE.md
 
-Guia de desenvolvimento para este repositório. Ver também [ARCHITECTURE.md](./ARCHITECTURE.md) para as decisões de arquitetura do produto.
+Guia de desenvolvimento para este repositório. Ver também [ARCHITECTURE.md](./ARCHITECTURE.md) para as decisões de arquitetura do produto e [DESIGN.md](./DESIGN.md) para o design system (cores, tipografia, espaçamento, guias de componente).
+
+## Design
+
+**Sempre consultar [DESIGN.md](./DESIGN.md) antes de montar ou alterar qualquer componente visual.** Ele define os tokens (cores, raio de borda, tipografia, espaçamento) e o comportamento esperado de componentes específicos (Sidebar, Buttons, Cards/Editor, Inputs, Chips/Tags). Novos componentes devem reutilizar esses tokens via Tailwind (não hardcodar cores/espaçamentos soltos) e seguir o estilo Neo-Minimalist descrito (acento neon lime único, extreme rounding, tonal elevation sem bordas).
 
 ## Regras de desenvolvimento
 
