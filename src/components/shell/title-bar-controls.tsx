@@ -30,7 +30,10 @@ function TitleBarDot({
       aria-label={label}
       onClick={onClick}
       onMouseDown={(event) => event.stopPropagation()}
-      className={cn('size-3 rounded-full transition-opacity hover:opacity-80', color)}
+      className={cn(
+        'size-3 rounded-full transition-opacity duration-200 hover:opacity-80 active:opacity-60',
+        color,
+      )}
     />
   )
 }

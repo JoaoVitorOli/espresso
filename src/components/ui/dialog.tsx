@@ -65,7 +65,7 @@ function DialogContent({
       >
         {children}
         {showCloseButton && (
-          <DialogPrimitive.Close className="absolute top-6 right-6 rounded-full p-1 text-muted-foreground opacity-70 transition-opacity hover:bg-accent hover:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <DialogPrimitive.Close className="absolute top-6 right-6 rounded-full p-1 text-muted-foreground opacity-70 transition-[background-color,opacity] duration-200 hover:bg-accent hover:opacity-100 active:bg-accent active:brightness-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
             <XIcon className="size-4" />
             <span className="sr-only">Fechar</span>
           </DialogPrimitive.Close>

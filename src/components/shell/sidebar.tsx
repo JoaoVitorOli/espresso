@@ -19,7 +19,7 @@ function Sidebar() {
             type="button"
             aria-label="Buscar"
             onMouseDown={(event) => event.stopPropagation()}
-            className="flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+            className="flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors duration-200 hover:bg-accent hover:text-accent-foreground active:bg-accent active:text-accent-foreground active:brightness-90"
           >
             <SearchIcon className="size-4" />
           </button>

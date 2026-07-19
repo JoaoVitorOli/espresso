@@ -6,20 +6,20 @@ import type { VariantProps } from 'class-variance-authority'
 import { cn } from '@/lib/utils'
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-label-md font-medium transition-[color,background-color,transform] duration-150 ease-out active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-0',
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-label-md font-medium transition-[color,background-color,transform] duration-200 ease-out active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-0',
   {
     variants: {
       variant: {
-        default: 'bg-brand text-on-brand font-bold hover:brightness-110',
+        default: 'bg-brand text-on-brand font-bold hover:brightness-110 active:brightness-95',
         outline:
-          'border-[1.5px] border-border bg-transparent text-foreground hover:bg-accent hover:text-accent-foreground',
+          'border-[1.5px] border-border bg-transparent text-foreground hover:bg-accent hover:text-accent-foreground active:bg-accent active:text-accent-foreground active:brightness-90',
         ghost:
-          'bg-transparent text-foreground hover:bg-accent hover:text-accent-foreground',
+          'bg-transparent text-foreground hover:bg-accent hover:text-accent-foreground active:bg-accent active:text-accent-foreground active:brightness-90',
         secondary:
-          'bg-secondary-container text-on-secondary-container hover:brightness-110',
+          'bg-secondary-container text-on-secondary-container hover:brightness-110 active:brightness-90',
         destructive:
-          'bg-destructive text-destructive-foreground hover:brightness-110',
-        link: 'text-brand underline-offset-4 hover:underline',
+          'bg-destructive text-destructive-foreground hover:brightness-110 active:brightness-90',
+        link: 'text-brand underline-offset-4 hover:underline active:text-brand/70',
       },
       size: {
         default: 'h-10 px-5 has-[>svg]:px-4',
