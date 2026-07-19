@@ -1,6 +1,11 @@
 # CLAUDE.md
 
-Guia de desenvolvimento para este repositório. Ver também [ARCHITECTURE.md](./ARCHITECTURE.md) para as decisões de arquitetura do produto e [DESIGN.md](./DESIGN.md) para o design system (cores, tipografia, espaçamento, guias de componente).
+Guia de desenvolvimento para este repositório. Ver também [ARCHITECTURE.md](./ARCHITECTURE.md) para as decisões de arquitetura do produto, [DESIGN.md](./DESIGN.md) para o design system (cores, tipografia, espaçamento, guias de componente) e [ROADMAP.md](./ROADMAP.md) para o checklist de implementação por fase.
+
+## Processo
+
+- **Entrega incremental com revisão**: trabalho é feito em partes pequenas e independentes (uma fase/item do `ROADMAP.md` por vez). Ao concluir uma parte, parar e aguardar revisão do usuário (visual e/ou comportamental) antes de seguir pra próxima — não emendar múltiplas partes sem checkpoint.
+- **TDD obrigatório para tudo que for testável**: escrever o teste primeiro, ver falhar (red), só então implementar até passar (green). Nunca escrever a implementação antes do teste em código testável (funções puras de projeção/sync/conflito, comandos Rust, etc.).
 
 ## Design
 
