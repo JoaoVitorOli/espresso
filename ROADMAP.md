@@ -3,11 +3,13 @@
 Checklist de implementação. Ver [ARCHITECTURE.md](./ARCHITECTURE.md) para as decisões técnicas por trás de cada item e [DESIGN.md](./DESIGN.md) para os tokens/guias visuais referenciados. Regras de processo (entrega incremental + TDD) estão em [CLAUDE.md](./CLAUDE.md).
 
 ### Fase 0 — Fundações (concluído)
+
 - [x] Scaffold Vite + React + TanStack Router + Tailwind + Tauri
 - [x] Tokens de design no Tailwind (`src/styles.css`, `@theme`)
 - [x] Ícone do app, nome (`productName`/título), tamanho de janela
 
 ### Fase 1 — Camada de dados local (SQLite) (concluído)
+
 - [x] `rusqlite` no `Cargo.toml`; conexão em `tauri::State<Mutex<Connection>>`; `PRAGMA journal_mode=WAL`
 - [x] Migrations: `pages`, `blocks`, `tags`, `page_tags`, `links` (schema do ARCHITECTURE.md)
 - [x] Comandos Tauri: criar/ler/atualizar/apagar página, listar páginas (árvore via `parent_id`)
@@ -15,13 +17,15 @@ Checklist de implementação. Ver [ARCHITECTURE.md](./ARCHITECTURE.md) para as d
 
 Fase de infraestrutura — sem UI pra revisar aqui, só a fundação de dados.
 
-### Fase 2 — Kit de componentes (shadcn/ui)
-- [ ] `shadcn` inicializado, usando os tokens já definidos no tema Tailwind
-- [ ] Primitivos: Button (primary/secondary/ghost, conforme seção "Buttons" do DESIGN.md), Input, Dialog, DropdownMenu, Tooltip
+### Fase 2 — Kit de componentes (shadcn/ui) (concluído)
+
+- [x] `shadcn` inicializado, usando os tokens já definidos no tema Tailwind
+- [x] Primitivos: Button (primary/secondary/ghost, conforme seção "Buttons" do DESIGN.md), Input, Dialog, DropdownMenu, Tooltip
 
 Marco visual: uma tela simples com os componentes lado a lado, pra revisão de fidelidade ao DESIGN.md antes de usá-los em telas reais.
 
 ### Fase 3 — Casca do app (shell)
+
 - [ ] Barra de título customizada (`decorations:false`, traffic-light dots)
 - [ ] Layout floating fluid grid: sidebar (280px) + conteúdo, margens de 24px (seção "Layout & Spacing" do DESIGN.md)
 - [ ] Sidebar com dados mockados (ainda sem SQLite) só pra validar o visual
@@ -29,12 +33,14 @@ Marco visual: uma tela simples com os componentes lado a lado, pra revisão de f
 Marco visual: janela do app já parecendo a referência, mesmo sem dado real.
 
 ### Fase 4 — Árvore de páginas (dados reais)
+
 - [ ] Sidebar consumindo os comandos da Fase 1 via TanStack Store
 - [ ] Drag-and-drop de reordenar/aninhar (atualiza `parent_id`)
 - [ ] Botão "Add Page"; rota `/page/$pageId`; breadcrumb (percorre `parent_id`)
 - [ ] **TDD**: função pura `buildPageTree(rows) -> TreeNode[]` testada antes de implementada
 
 ### Fase 5 — Editor (Plate.js)
+
 - [ ] Setup Plate.js headless + blocos básicos (parágrafo, heading, lista, todo, imagem local)
 - [ ] Autosave com debounce → comando Tauri persiste o JSON da página
 - [ ] **TDD**: função pura `projectBlocks(doc) -> BlockRow[]` (projeção do JSON pra tabela `blocks`) testada antes de implementada
@@ -42,21 +48,25 @@ Marco visual: janela do app já parecendo a referência, mesmo sem dado real.
 Marco visual grande: já dá pra escrever e ver a UI do editor batendo com a referência (Plate + shadcn + Motion).
 
 ### Fase 6 — Busca e backlinks
+
 - [ ] Tabela virtual FTS5 + sincronização com a projeção de blocos
 - [ ] **TDD**: função pura `extractLinks(doc) -> Link[]` testada antes de implementada
 - [ ] Command palette (Cmd+K): busca, criar página, navegar
 - [ ] Painel de backlinks na página
 
 ### Fase 7 — Tags
+
 - [ ] Schema `tags`/`page_tags` (se não tiver entrado inteiro na Fase 1, completar aqui)
 - [ ] UI de chips — seção "Chips & Tags" do DESIGN.md (cor a 15% de opacidade, efeito glow)
 
 ### Fase 8 — Anexos (Cloudflare R2)
+
 > ⚠️ Requer bucket R2 + token de API criados pelo usuário antes de começar.
 
 - [ ] Bloco de imagem/arquivo no Plate; upload via comando Tauri; URL salva no JSON do bloco
 
 ### Fase 9 — Auth + Sync (Supabase)
+
 > ⚠️ Requer projeto Supabase + OAuth do Google configurados pelo usuário antes de começar.
 
 - [ ] Trocar `identifier` do `tauri.conf.json` (hoje é o placeholder `com.tauri.dev`) por um valor real antes desta fase
@@ -66,6 +76,7 @@ Marco visual grande: já dá pra escrever e ver a UI do editor batendo com a ref
 - [ ] Cron do GitHub Actions pra manter o projeto Supabase free tier ativo
 
 ### Fase 10 — Auto-update
+
 - [ ] Gerar chaves de assinatura (`tauri signer generate`)
 - [ ] `tauri-plugin-updater` configurado; workflow do GitHub Actions (build/assinatura/release em tag)
 - [ ] Empacotamento AppImage no Linux (necessário pro auto-update funcionar lá)
