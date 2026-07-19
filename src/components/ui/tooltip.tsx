@@ -42,7 +42,6 @@ function TooltipContent({
         {...props}
       >
         {children}
-        <TooltipPrimitive.Arrow className="z-50 size-2.5 fill-popover" />
       </TooltipPrimitive.Content>
     </TooltipPrimitive.Portal>
   )
