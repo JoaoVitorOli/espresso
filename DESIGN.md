@@ -151,21 +151,27 @@ Smaller elements like buttons, input fields, and tags follow suit, utilizing pil
 ## Components
 
 ### Sidebar
+
 The sidebar is a floating entity. The header must contain:
+
 - **Window Controls:** Red, yellow, and green dots integrated directly into the sidebar’s top-left internal padding.
 - **Utility Row:** A search icon button and a 32px circular profile picture aligned horizontally with the window controls.
 - **Navigation Items:** List items with 12px rounding. The active state uses a solid #ccff00 background with #0a0a0a text.
 
 ### Buttons
+
 - **Primary:** Pill-shaped, #ccff00 background, #0a0a0a bold text. No border.
 - **Secondary:** Pill-shaped, transparent background with a 1.5px border of #262626. White text.
 - **Ghost:** Minimal padding, white text, appearing only on hover with a subtle gray highlight.
 
 ### Cards & Editor
+
 The main document area is a large, floating card. Headers within the editor should be oversized (Display-lg) with generous top margins (64px) to create an "infinite paper" feel.
 
 ### Inputs
+
 Search bars and text inputs use a "darker-than-surface" fill (#0a0a0a) with a 2px focus ring of #ccff00. They are always pill-shaped to match the broader system geometry.
 
 ### Chips & Tags
+
 Small, high-contrast labels. Use the primary color at 15% opacity for the background and 100% opacity for the text to create a glowing effect without being overwhelming.
