@@ -9,7 +9,7 @@ import { TitleBarControls } from './title-bar-controls'
 
 function Sidebar() {
   return (
-    <aside className="flex h-full w-sidebar-width shrink-0 flex-col rounded-lg bg-card shadow-[0_24px_60px_0_rgba(0,0,0,0.35)]">
+    <aside className="flex h-full w-sidebar-width shrink-0 flex-col rounded-lg bg-card">
       <div
         data-tauri-drag-region
         className="flex items-center justify-between px-5 pt-5 pb-4"
