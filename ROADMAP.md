@@ -24,11 +24,12 @@ Fase de infraestrutura — sem UI pra revisar aqui, só a fundação de dados.
 
 Marco visual: uma tela simples com os componentes lado a lado, pra revisão de fidelidade ao DESIGN.md antes de usá-los em telas reais.
 
-### Fase 3 — Casca do app (shell)
+### Fase 3 — Casca do app (shell) (concluído)
 
-- [ ] Barra de título customizada (`decorations:false`, traffic-light dots)
-- [ ] Layout floating fluid grid: sidebar (280px) + conteúdo, margens de 24px (seção "Layout & Spacing" do DESIGN.md)
-- [ ] Sidebar com dados mockados (ainda sem SQLite) só pra validar o visual
+- [x] Barra de título customizada (`decorations:false`, traffic-light dots)
+- [x] Layout floating fluid grid: sidebar (280px) + conteúdo, margens de 24px (seção "Layout & Spacing" do DESIGN.md)
+- [x] Sidebar com dados mockados (ainda sem SQLite) só pra validar o visual
+- [x] Revisão de animação (padrão `review-animations`) aplicada: origem de transform em Dropdown/Tooltip, colapso da árvore com Motion, feedback de pressionar no Button, `prefers-reduced-motion` global
 
 Marco visual: janela do app já parecendo a referência, mesmo sem dado real.
 
