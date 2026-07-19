@@ -1,8 +1,12 @@
 import type { ReactNode } from 'react'
 
+import { useDisableTabNavigation } from '@/lib/use-disable-tab-navigation'
+
 import { Sidebar } from './sidebar'
 
 function AppShell({ children }: { children: ReactNode }) {
+  useDisableTabNavigation()
+
   return (
     <div className="flex h-screen gap-gutter bg-background p-floating-margin">
       <Sidebar />

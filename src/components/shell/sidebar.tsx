@@ -1,6 +1,7 @@
 import { PlusIcon, SearchIcon } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { mockPageTree } from '@/lib/mock-pages'
 
 import { PageTree } from './page-tree'
@@ -15,15 +16,30 @@ function Sidebar() {
       >
         <TitleBarControls />
         <div className="flex items-center gap-2">
-          <button
-            type="button"
-            aria-label="Buscar"
-            onMouseDown={(event) => event.stopPropagation()}
-            className="flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors duration-200 hover:bg-accent hover:text-accent-foreground active:bg-accent active:text-accent-foreground active:brightness-90"
-          >
-            <SearchIcon className="size-4" />
-          </button>
-          <div className="size-8 rounded-full bg-secondary-container" />
+          <Tooltip delayDuration={500}>
+            <TooltipTrigger asChild>
+              <button
+                type="button"
+                aria-label="Buscar"
+                onMouseDown={(event) => event.stopPropagation()}
+                className="flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors duration-200 hover:bg-accent hover:text-accent-foreground active:bg-accent active:text-accent-foreground active:brightness-90"
+              >
+                <SearchIcon className="size-4" />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent>Buscar por um documento</TooltipContent>
+          </Tooltip>
+          <Tooltip delayDuration={500}>
+            <TooltipTrigger asChild>
+              <button
+                type="button"
+                aria-label="Configurações da conta"
+                onMouseDown={(event) => event.stopPropagation()}
+                className="size-8 rounded-full bg-secondary-container transition-colors duration-200 hover:brightness-110 active:brightness-90"
+              />
+            </TooltipTrigger>
+            <TooltipContent>Configurações da conta</TooltipContent>
+          </Tooltip>
         </div>
       </div>
 
