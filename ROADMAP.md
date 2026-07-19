@@ -7,11 +7,11 @@ Checklist de implementação. Ver [ARCHITECTURE.md](./ARCHITECTURE.md) para as d
 - [x] Tokens de design no Tailwind (`src/styles.css`, `@theme`)
 - [x] Ícone do app, nome (`productName`/título), tamanho de janela
 
-### Fase 1 — Camada de dados local (SQLite)
-- [ ] `rusqlite` no `Cargo.toml`; conexão em `tauri::State<Mutex<Connection>>`; `PRAGMA journal_mode=WAL`
-- [ ] Migrations: `pages`, `blocks`, `tags`, `page_tags`, `links` (schema do ARCHITECTURE.md)
-- [ ] Comandos Tauri: criar/ler/atualizar/apagar página, listar páginas (árvore via `parent_id`)
-- [ ] **TDD**: testes Rust (`#[cfg(test)]`) de cada comando escritos antes da query correspondente
+### Fase 1 — Camada de dados local (SQLite) (concluído)
+- [x] `rusqlite` no `Cargo.toml`; conexão em `tauri::State<Mutex<Connection>>`; `PRAGMA journal_mode=WAL`
+- [x] Migrations: `pages`, `blocks`, `tags`, `page_tags`, `links` (schema do ARCHITECTURE.md)
+- [x] Comandos Tauri: criar/ler/atualizar/apagar página, listar páginas (árvore via `parent_id`)
+- [x] **TDD**: testes Rust (`#[cfg(test)]`) de cada comando escritos antes da query correspondente
 
 Fase de infraestrutura — sem UI pra revisar aqui, só a fundação de dados.
 
