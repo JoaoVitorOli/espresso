@@ -30,6 +30,13 @@ pub fn run() {
       commands::pages::list_pages,
       commands::pages::update_page,
       commands::pages::delete_page,
+      commands::pages::move_page,
+      commands::workspaces::create_workspace,
+      commands::workspaces::get_workspace,
+      commands::workspaces::list_workspaces,
+      commands::workspaces::update_workspace,
+      commands::workspaces::delete_workspace,
+      commands::workspaces::move_workspace,
     ])
     .run(tauri::generate_context!())
     .expect("error while running tauri application");

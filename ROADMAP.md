@@ -33,12 +33,13 @@ Marco visual: uma tela simples com os componentes lado a lado, pra revisão de f
 
 Marco visual: janela do app já parecendo a referência, mesmo sem dado real.
 
-### Fase 4 — Árvore de páginas (dados reais)
+### Fase 4 — Workspaces e páginas (dados reais) (concluído)
 
-- [ ] Sidebar consumindo os comandos da Fase 1 via TanStack Store
-- [ ] Drag-and-drop de reordenar/aninhar (atualiza `parent_id`)
-- [ ] Botão "Add Page"; rota `/page/$pageId`; breadcrumb (percorre `parent_id`)
-- [ ] **TDD**: função pura `buildPageTree(rows) -> TreeNode[]` testada antes de implementada
+- [x] Modelo de dois níveis: `workspaces` (pastas, raiz) e `pages` (documentos, sempre dentro de um workspace) — ver [ARCHITECTURE.md](./ARCHITECTURE.md#modelo-de-dados)
+- [x] Sidebar consumindo os comandos da Fase 1 via TanStack Store
+- [x] Drag-and-drop: reordenar páginas dentro de um workspace, mover entre workspaces, reordenar workspaces entre si (sem aninhamento)
+- [x] Botão "Criar Workspace"; botão "+" por workspace pra criar página dentro dele; rota `/page/$pageId`; breadcrumb `[workspace, page]`
+- [x] **TDD**: funções puras `buildWorkspaceTree`, `resolveDrop`/`classifyDropZone` testadas antes de implementadas
 
 ### Fase 5 — Editor (Plate.js)
 

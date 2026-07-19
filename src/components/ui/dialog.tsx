@@ -36,7 +36,7 @@ function DialogOverlay({
     <DialogPrimitive.Overlay
       data-slot="dialog-overlay"
       className={cn(
-        'fixed inset-0 z-50 bg-black/60 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
+        'fixed inset-0 z-50 rounded-lg bg-black/60 backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
         className,
       )}
       {...props}
@@ -65,7 +65,7 @@ function DialogContent({
       >
         {children}
         {showCloseButton && (
-          <DialogPrimitive.Close className="absolute top-6 right-6 rounded-full p-1 text-muted-foreground opacity-70 transition-[background-color,opacity] duration-200 hover:bg-accent hover:opacity-100 active:bg-accent active:brightness-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <DialogPrimitive.Close className="absolute top-6 right-6 rounded-full p-1 text-muted-foreground opacity-70 transition-[background-color,opacity] duration-200 hover:bg-surface-container-highest hover:opacity-100 active:bg-surface-container-highest active:brightness-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
             <XIcon className="size-4" />
             <span className="sr-only">Fechar</span>
           </DialogPrimitive.Close>

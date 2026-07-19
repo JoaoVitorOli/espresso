@@ -1,4 +1,5 @@
 pub mod pages;
+pub mod workspaces;
 
 use rusqlite::Connection;
 use std::path::Path;

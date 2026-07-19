@@ -75,9 +75,9 @@ function DropdownMenuItem({
       data-inset={inset}
       data-variant={variant}
       className={cn(
-        'relative flex cursor-default items-center gap-2 rounded-sm px-3 py-2 text-body-md outline-none select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[inset]:pl-8 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:size-4',
-        'data-[variant=default]:text-foreground data-[variant=default]:focus:bg-accent data-[variant=default]:focus:text-accent-foreground',
-        'data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-destructive',
+        'relative flex cursor-default items-center gap-2 rounded-full px-3 py-2 text-body-md outline-none select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[inset]:pl-8 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:size-4',
+        'data-[variant=default]:text-foreground data-[variant=default]:hover:bg-surface-container-highest data-[variant=default]:hover:text-foreground data-[variant=default]:focus:bg-surface-container-highest data-[variant=default]:focus:text-foreground',
+        'data-[variant=destructive]:text-destructive data-[variant=destructive]:hover:bg-destructive/10 data-[variant=destructive]:hover:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-destructive',
         className,
       )}
       {...props}
@@ -95,7 +95,7 @@ function DropdownMenuCheckboxItem({
     <DropdownMenuPrimitive.CheckboxItem
       data-slot="dropdown-menu-checkbox-item"
       className={cn(
-        'relative flex cursor-default items-center gap-2 rounded-sm py-2 pr-3 pl-8 text-body-md text-foreground outline-none select-none focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
+        'relative flex cursor-default items-center gap-2 rounded-full py-2 pr-3 pl-8 text-body-md text-foreground outline-none select-none hover:bg-surface-container-highest focus:bg-surface-container-highest data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
         className,
       )}
       checked={checked}
@@ -120,7 +120,7 @@ function DropdownMenuRadioItem({
     <DropdownMenuPrimitive.RadioItem
       data-slot="dropdown-menu-radio-item"
       className={cn(
-        'relative flex cursor-default items-center gap-2 rounded-sm py-2 pr-3 pl-8 text-body-md text-foreground outline-none select-none focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
+        'relative flex cursor-default items-center gap-2 rounded-full py-2 pr-3 pl-8 text-body-md text-foreground outline-none select-none hover:bg-surface-container-highest focus:bg-surface-container-highest data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
         className,
       )}
       {...props}

@@ -18,6 +18,8 @@ Notion-like desktop app, uso pessoal. Decisões tomadas em sessão de design (20
 
 ## Modelo de dados
 
+- **Hierarquia de dois níveis fixos, não uma árvore recursiva**: `workspaces` (pastas, sempre raiz, sem conteúdo/editor) e `pages` (documentos, sempre filhas de exatamente um workspace via `workspace_id NOT NULL`, nunca de outra página). Uma page não pode ter filhos; um workspace não pode ter pai. São tabelas separadas (não uma única tabela `pages` self-referenciada com discriminador `kind`) porque a própria estrutura relacional já impede os estados inválidos (page com filhos, workspace aninhado) sem precisar de checagem em runtime — decisão tomada na Fase 4, quando o app ainda não tinha usuários reais, então a troca de schema não teve custo de migração de dado existente.
+- Cada página só pode ser criada dentro de um workspace (não existe página avulsa na raiz) — reflete o fluxo de uso pretendido: primeiro cria-se a pasta, depois as páginas dentro dela.
 - **Fonte da verdade**: documento JSON por página, no formato nativo produzido pelo Plate.js.
 - A tabela `blocks` é uma **projeção/índice denormalizado**, recalculada em debounce a partir do JSON — não é a verdade de cada tecla, serve só para busca, backlinks e queries.
 - Sem "databases" estruturadas (tabelas/kanban tipo Notion) — fora de escopo do MVP.
@@ -25,8 +27,8 @@ Notion-like desktop app, uso pessoal. Decisões tomadas em sessão de design (20
 
 ## Rotas
 
-- `/page/$pageId` — rota única por ID, independente da profundidade na árvore.
-- Hierarquia (breadcrumb, sidebar) vem de `parent_id` no banco, não da URL.
+- `/page/$pageId` — rota única por ID de página. Workspaces não são navegáveis (são só contêineres na sidebar, sem conteúdo próprio), então não têm rota.
+- Breadcrumb de uma página é sempre `[workspace, page]` — dois níveis fixos, não uma caminhada recursiva por `parent_id`.
 
 ## Busca e backlinks
 

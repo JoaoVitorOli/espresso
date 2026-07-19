@@ -1,0 +1,104 @@
+import { Store } from '@tanstack/react-store'
+import { invoke } from '@tauri-apps/api/core'
+
+import type { PageRow, WorkspaceRow } from './workspace-tree'
+
+export type Workspace = WorkspaceRow & {
+  created_at: string
+  updated_at: string
+}
+
+export type Page = PageRow & {
+  content: string
+  created_at: string
+  updated_at: string
+}
+
+type WorkspaceStoreState = {
+  workspaces: Workspace[]
+  pages: Page[]
+  status: 'idle' | 'loading' | 'loaded' | 'error'
+  error: string | null
+}
+
+export const workspaceStore = new Store<WorkspaceStoreState>({
+  workspaces: [],
+  pages: [],
+  status: 'idle',
+  error: null,
+})
+
+export async function loadWorkspaceTree() {
+  workspaceStore.setState((state) => ({
+    ...state,
+    status: 'loading',
+    error: null,
+  }))
+
+  try {
+    const [workspaces, pages] = await Promise.all([
+      invoke<Workspace[]>('list_workspaces'),
+      invoke<Page[]>('list_pages'),
+    ])
+    workspaceStore.setState((state) => ({
+      ...state,
+      workspaces,
+      pages,
+      status: 'loaded',
+    }))
+  } catch (error) {
+    workspaceStore.setState((state) => ({
+      ...state,
+      status: 'error',
+      error: String(error),
+    }))
+  }
+}
+
+export async function createWorkspace(title: string) {
+  const workspace = await invoke<Workspace>('create_workspace', { title })
+  workspaceStore.setState((state) => ({
+    ...state,
+    workspaces: [...state.workspaces, workspace],
+  }))
+  return workspace
+}
+
+export async function createPage(workspaceId: string, title: string) {
+  const page = await invoke<Page>('create_page', { workspaceId, title })
+  workspaceStore.setState((state) => ({
+    ...state,
+    pages: [...state.pages, page],
+  }))
+  return page
+}
+
+export async function movePage(id: string, workspaceId: string, index: number) {
+  await invoke('move_page', { id, workspaceId, index })
+  await loadWorkspaceTree()
+}
+
+export async function moveWorkspace(id: string, index: number) {
+  await invoke('move_workspace', { id, index })
+  await loadWorkspaceTree()
+}
+
+export async function renameWorkspace(id: string, title: string) {
+  await invoke('update_workspace', { id, title })
+  await loadWorkspaceTree()
+}
+
+export async function renamePage(id: string, title: string) {
+  await invoke('update_page', { id, title })
+  await loadWorkspaceTree()
+}
+
+export async function deleteWorkspace(id: string) {
+  await invoke('delete_workspace', { id })
+  await loadWorkspaceTree()
+}
+
+export async function deletePage(id: string) {
+  await invoke('delete_page', { id })
+  await loadWorkspaceTree()
+}

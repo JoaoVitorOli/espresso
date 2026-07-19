@@ -1,6 +1,14 @@
+CREATE TABLE workspaces (
+  id TEXT PRIMARY KEY,
+  title TEXT NOT NULL DEFAULT '',
+  position REAL NOT NULL,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+
 CREATE TABLE pages (
   id TEXT PRIMARY KEY,
-  parent_id TEXT REFERENCES pages (id) ON DELETE CASCADE,
+  workspace_id TEXT NOT NULL REFERENCES workspaces (id) ON DELETE CASCADE,
   title TEXT NOT NULL DEFAULT '',
   content TEXT NOT NULL DEFAULT '{}',
   position REAL NOT NULL,
@@ -8,7 +16,7 @@ CREATE TABLE pages (
   updated_at TEXT NOT NULL
 );
 
-CREATE INDEX idx_pages_parent_id ON pages (parent_id);
+CREATE INDEX idx_pages_workspace_id ON pages (workspace_id);
 
 CREATE TABLE blocks (
   id TEXT PRIMARY KEY,

@@ -135,7 +135,7 @@
   }
 
   body {
-    @apply bg-background text-foreground;
+    @apply text-foreground;
   }
 
   input,
@@ -149,6 +149,11 @@ html,
 body,
 #app {
   min-height: 100%;
+}
+
+html,
+body {
+  background: transparent;
 }
 
 body {
