@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { ChevronDownIcon, PlusIcon, SettingsIcon, TrashIcon } from 'lucide-react'
+import { toast } from 'sonner'
 
 import { Button } from '@/components/ui/button'
 import {
@@ -91,6 +92,30 @@ function ComponentsShowcase() {
           </TooltipTrigger>
           <TooltipContent>Configurações</TooltipContent>
         </Tooltip>
+      </section>
+
+      <section className="flex flex-col gap-4 rounded-lg bg-card-foreground/5 p-container-padding">
+        <h2 className="text-label-sm text-muted-foreground uppercase">Toast</h2>
+        <div className="flex flex-wrap items-center gap-3">
+          <Button
+            variant="outline"
+            onClick={() =>
+              toast.success('Página criada', { description: 'Nova página' })
+            }
+          >
+            Sucesso
+          </Button>
+          <Button
+            variant="outline"
+            onClick={() =>
+              toast.error('Falha ao salvar', {
+                description: 'Verifique sua conexão e tente novamente.',
+              })
+            }
+          >
+            Erro
+          </Button>
+        </div>
       </section>
 
       <section className="flex flex-col gap-4 rounded-lg bg-card-foreground/5 p-container-padding">

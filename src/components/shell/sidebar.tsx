@@ -14,6 +14,7 @@ import {
   PanelLeftOpenIcon,
   SearchIcon,
 } from 'lucide-react'
+import { toast } from 'sonner'
 
 import { Button } from '@/components/ui/button'
 import {
@@ -30,6 +31,7 @@ import {
   toggleSidebar,
 } from '@/lib/sidebar-store'
 import { cn } from '@/lib/utils'
+import { useOperatingSystem } from '@/lib/use-operating-system'
 import { buildWorkspaceTree } from '@/lib/workspace-tree'
 import {
   createPage,
@@ -41,7 +43,6 @@ import {
 } from '@/lib/workspace-store'
 
 import { WorkspaceTree } from './workspace-tree'
-import { TitleBarControls } from './title-bar-controls'
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const
 
@@ -71,6 +72,7 @@ function dragItemFrom(
 function Sidebar() {
   const navigate = useNavigate()
   const { pageId } = useParams({ strict: false })
+  const os = useOperatingSystem()
   const workspaces = useStore(workspaceStore, (state) => state.workspaces)
   const pages = useStore(workspaceStore, (state) => state.pages)
   const workspaceTree = buildWorkspaceTree(workspaces, pages)
@@ -91,11 +93,13 @@ function Sidebar() {
   }, [])
 
   async function handleAddWorkspace() {
-    await createWorkspace('Novo workspace')
+    const workspace = await createWorkspace('Novo workspace')
+    toast.success('Workspace criado', { description: workspace.title })
   }
 
   async function handleAddPage(workspaceId: string) {
     const page = await createPage(workspaceId, 'Nova página')
+    toast.success('Página criada', { description: page.title })
     navigate({ to: '/page/$pageId', params: { pageId: page.id } })
   }
 
@@ -130,35 +134,18 @@ function Sidebar() {
     <aside
       style={{ gridArea: 'sidebar' }}
       className={cn(
-        'flex shrink-0 flex-col self-start justify-self-start overflow-hidden rounded-lg bg-card transition-[width,height] duration-[400ms] ease-[cubic-bezier(0.77,0,0.175,1)]',
+        'flex shrink-0 flex-col self-start justify-self-start overflow-hidden bg-card transition-[width,height] duration-[400ms] ease-[cubic-bezier(0.77,0,0.175,1)]',
+        os === 'linux' ? 'rounded-2xl' : '',
         shapeExpanded ? 'h-full w-sidebar-width' : 'h-[68px] w-[216px]',
       )}
     >
-      <div
-        data-tauri-drag-region
-        className="flex items-center justify-between gap-3 px-5 pt-5 pb-4"
-      >
-        <TitleBarControls />
+      <div className="flex items-center justify-between gap-3 px-5 pt-5 pb-4">
         <div className="flex items-center gap-2">
           <Tooltip delayDuration={500}>
             <TooltipTrigger asChild>
               <button
                 type="button"
-                aria-label="Buscar"
-                onMouseDown={(event) => event.stopPropagation()}
-                className="flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors duration-200 hover:bg-accent hover:text-accent-foreground active:bg-accent active:text-accent-foreground active:brightness-90"
-              >
-                <SearchIcon className="size-4" />
-              </button>
-            </TooltipTrigger>
-            <TooltipContent>Buscar por um documento</TooltipContent>
-          </Tooltip>
-          <Tooltip delayDuration={500}>
-            <TooltipTrigger asChild>
-              <button
-                type="button"
                 aria-label="Configurações da conta"
-                onMouseDown={(event) => event.stopPropagation()}
                 className="size-8 rounded-full bg-secondary-container transition-colors duration-200 hover:brightness-110 active:brightness-90"
               />
             </TooltipTrigger>
@@ -168,30 +155,41 @@ function Sidebar() {
             <TooltipTrigger asChild>
               <button
                 type="button"
-                aria-label={
-                  phase === 'expanded' || phase === 'collapsing-content'
-                    ? 'Recolher sidebar'
-                    : 'Expandir sidebar'
-                }
-                disabled={!canToggle}
-                onMouseDown={(event) => event.stopPropagation()}
-                onClick={toggleSidebar}
-                className="flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors duration-200 hover:bg-accent hover:text-accent-foreground active:bg-accent active:text-accent-foreground active:brightness-90 disabled:pointer-events-none disabled:opacity-50"
+                aria-label="Buscar"
+                className="flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors duration-200 hover:bg-accent hover:text-accent-foreground active:bg-accent active:text-accent-foreground active:brightness-90"
               >
-                {phase === 'expanded' || phase === 'collapsing-content' ? (
-                  <PanelLeftCloseIcon className="size-4" />
-                ) : (
-                  <PanelLeftOpenIcon className="size-4" />
-                )}
+                <SearchIcon className="size-4" />
               </button>
             </TooltipTrigger>
-            <TooltipContent>
-              {phase === 'expanded' || phase === 'collapsing-content'
-                ? 'Recolher sidebar'
-                : 'Expandir sidebar'}
-            </TooltipContent>
+            <TooltipContent>Buscar por um documento</TooltipContent>
           </Tooltip>
         </div>
+        <Tooltip delayDuration={500}>
+          <TooltipTrigger asChild>
+            <button
+              type="button"
+              aria-label={
+                phase === 'expanded' || phase === 'collapsing-content'
+                  ? 'Recolher sidebar'
+                  : 'Expandir sidebar'
+              }
+              disabled={!canToggle}
+              onClick={toggleSidebar}
+              className="flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors duration-200 hover:bg-accent hover:text-accent-foreground active:bg-accent active:text-accent-foreground active:brightness-90 disabled:pointer-events-none disabled:opacity-50"
+            >
+              {phase === 'expanded' || phase === 'collapsing-content' ? (
+                <PanelLeftCloseIcon className="size-4" />
+              ) : (
+                <PanelLeftOpenIcon className="size-4" />
+              )}
+            </button>
+          </TooltipTrigger>
+          <TooltipContent>
+            {phase === 'expanded' || phase === 'collapsing-content'
+              ? 'Recolher sidebar'
+              : 'Expandir sidebar'}
+          </TooltipContent>
+        </Tooltip>
       </div>
 
       <AnimatePresence initial={false}>

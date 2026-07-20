@@ -10,6 +10,7 @@ import {
   PlusIcon,
   TrashIcon,
 } from 'lucide-react'
+import { toast } from 'sonner'
 
 import {
   ContextMenu,
@@ -135,14 +136,22 @@ function PageItem({
         onOpenChange={setRenameOpen}
         title="Renomear página"
         initialValue={page.title}
-        onSubmit={(value) => renamePage(page.id, value)}
+        onSubmit={(value) => {
+          void renamePage(page.id, value).then(() => {
+            toast.success('Página renomeada', { description: value })
+          })
+        }}
       />
       <DeleteConfirmDialog
         open={deleteOpen}
         onOpenChange={setDeleteOpen}
         title="Excluir página"
         description={`Tem certeza que deseja excluir "${page.title}"? Essa ação não pode ser desfeita.`}
-        onConfirm={() => deletePage(page.id)}
+        onConfirm={() => {
+          void deletePage(page.id).then(() => {
+            toast.success('Página excluída', { description: page.title })
+          })
+        }}
       />
     </>
   )
@@ -291,14 +300,22 @@ function WorkspaceItem({
         onOpenChange={setRenameOpen}
         title="Renomear workspace"
         initialValue={workspace.title}
-        onSubmit={(value) => renameWorkspace(workspace.id, value)}
+        onSubmit={(value) => {
+          void renameWorkspace(workspace.id, value).then(() => {
+            toast.success('Workspace renomeado', { description: value })
+          })
+        }}
       />
       <DeleteConfirmDialog
         open={deleteOpen}
         onOpenChange={setDeleteOpen}
         title="Excluir workspace"
         description={`Tem certeza que deseja excluir "${workspace.title}" e todas as suas páginas? Essa ação não pode ser desfeita.`}
-        onConfirm={() => deleteWorkspace(workspace.id)}
+        onConfirm={() => {
+          void deleteWorkspace(workspace.id).then(() => {
+            toast.success('Workspace excluído', { description: workspace.title })
+          })
+        }}
       />
     </motion.div>
   )

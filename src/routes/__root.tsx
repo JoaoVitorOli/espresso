@@ -3,6 +3,7 @@ import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import { TanStackDevtools } from '@tanstack/react-devtools'
 
 import { AppShell } from '@/components/shell/app-shell'
+import { Toaster } from '@/components/ui/sonner'
 
 import '../styles.css'
 
@@ -16,6 +17,7 @@ function RootComponent() {
       <AppShell>
         <Outlet />
       </AppShell>
+      <Toaster />
       <TanStackDevtools
         config={{
           position: 'bottom-right',
