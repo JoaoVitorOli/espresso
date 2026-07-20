@@ -145,10 +145,53 @@
   }
 }
 
+::selection {
+  background: color-mix(in srgb, var(--color-primary) 24%, transparent);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-outline-variant) transparent;
+}
+
+*::-webkit-scrollbar,
+*::-webkit-scrollbar:hover {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: var(--color-outline-variant);
+  border-radius: var(--radius-full);
+  border: none;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: var(--color-outline);
+}
+
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+[data-slate-editor] code {
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-container-high);
+  padding: 0.1em 0.35em;
+  font-family: ui-monospace, monospace;
+  font-size: 0.9em;
+  color: var(--color-primary);
+}
+
 html,
 body,
 #app {
   min-height: 100%;
+  overflow: hidden;
 }
 
 html,

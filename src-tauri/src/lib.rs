@@ -1,3 +1,4 @@
+mod attachments;
 mod commands;
 mod db;
 
@@ -25,6 +26,7 @@ pub fn run() {
       Ok(())
     })
     .invoke_handler(tauri::generate_handler![
+      commands::attachments::save_attachment,
       commands::pages::create_page,
       commands::pages::get_page,
       commands::pages::list_pages,

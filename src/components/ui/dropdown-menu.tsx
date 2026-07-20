@@ -75,7 +75,7 @@ function DropdownMenuItem({
       data-inset={inset}
       data-variant={variant}
       className={cn(
-        'relative flex cursor-default items-center gap-2 rounded-full px-3 py-2 text-body-md outline-none select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[inset]:pl-8 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:size-4',
+        'relative flex cursor-default items-center gap-2 rounded-full px-3 py-1.5 text-label-md outline-none select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[inset]:pl-8 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:size-3.5',
         'data-[variant=default]:text-foreground data-[variant=default]:hover:bg-surface-container-highest data-[variant=default]:hover:text-foreground data-[variant=default]:focus:bg-surface-container-highest data-[variant=default]:focus:text-foreground',
         'data-[variant=destructive]:text-destructive data-[variant=destructive]:hover:bg-destructive/10 data-[variant=destructive]:hover:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-destructive',
         className,

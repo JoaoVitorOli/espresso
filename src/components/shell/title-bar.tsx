@@ -5,9 +5,9 @@ function TitleBar() {
     <>
       <div
         data-tauri-drag-region
-        className="pointer-events-auto absolute inset-x-0 top-0 z-10 h-4"
+        className="pointer-events-auto absolute inset-x-0 top-0 z-30 h-11"
       />
-      <div className="absolute right-3 top-1.5 z-20">
+      <div className="absolute right-3 top-2 z-30">
         <TitleBarControls />
       </div>
     </>

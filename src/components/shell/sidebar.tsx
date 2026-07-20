@@ -134,7 +134,7 @@ function Sidebar() {
     <aside
       style={{ gridArea: 'sidebar' }}
       className={cn(
-        'flex shrink-0 flex-col self-start justify-self-start overflow-hidden bg-card transition-[width,height] duration-[400ms] ease-[cubic-bezier(0.77,0,0.175,1)]',
+        'flex shrink-0 flex-col self-start justify-self-start overflow-hidden bg-card shadow-none transition-[width,height] duration-[400ms] ease-[cubic-bezier(0.77,0,0.175,1)]',
         os === 'linux' ? 'rounded-2xl' : '',
         shapeExpanded ? 'h-full w-sidebar-width' : 'h-[68px] w-[216px]',
       )}

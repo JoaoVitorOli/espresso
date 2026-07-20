@@ -83,6 +83,16 @@ export async function moveWorkspace(id: string, index: number) {
   await loadWorkspaceTree()
 }
 
+export async function savePageContent(id: string, content: string) {
+  await invoke('update_page', { id, title: null, content })
+  workspaceStore.setState((state) => ({
+    ...state,
+    pages: state.pages.map((page) =>
+      page.id === id ? { ...page, content } : page,
+    ),
+  }))
+}
+
 export async function renameWorkspace(id: string, title: string) {
   await invoke('update_workspace', { id, title })
   await loadWorkspaceTree()

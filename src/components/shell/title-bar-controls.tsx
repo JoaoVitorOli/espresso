@@ -46,7 +46,7 @@ function TitleBarButton({
 
 function TitleBarControls() {
   return (
-    <div className="flex items-center gap-1">
+    <div className="flex items-center gap-0.5 rounded-xl border border-border/40 bg-card/80 p-1 backdrop-blur-md shadow-none">
       <TitleBarButton label="Minimizar" onClick={minimize} icon={MinusIcon} />
       <TitleBarButton
         label="Maximizar"
