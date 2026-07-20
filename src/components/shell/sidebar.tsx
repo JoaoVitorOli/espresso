@@ -13,6 +13,7 @@ import {
   PanelLeftCloseIcon,
   PanelLeftOpenIcon,
   SearchIcon,
+  SettingsIcon,
 } from 'lucide-react'
 import { toast } from 'sonner'
 
@@ -42,9 +43,29 @@ import {
   workspaceStore,
 } from '@/lib/workspace-store'
 
+import { SettingsDialog } from './settings-dialog'
 import { WorkspaceTree } from './workspace-tree'
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const
+
+function DicebearAvatar({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 100 100"
+      className={cn('size-8 shrink-0 rounded-full bg-surface-container-high border border-border/40 overflow-hidden', className)}
+    >
+      <circle cx="50" cy="50" r="50" fill="#2a2a2a" />
+      <circle cx="50" cy="42" r="22" fill="#ccff00" />
+      <circle cx="42" cy="38" r="3" fill="#131313" />
+      <circle cx="58" cy="38" r="3" fill="#131313" />
+      <rect x="36" y="33" width="13" height="9" rx="2.5" fill="none" stroke="#131313" strokeWidth="2.2" />
+      <rect x="51" y="33" width="13" height="9" rx="2.5" fill="none" stroke="#131313" strokeWidth="2.2" />
+      <line x1="49" y1="37" x2="51" y2="37" stroke="#131313" strokeWidth="2.2" />
+      <path d="M 43 48 Q 50 54 57 48" fill="none" stroke="#131313" strokeWidth="2.5" strokeLinecap="round" />
+      <path d="M 18 90 C 18 68 34 58 50 58 C 66 58 82 68 82 90 Z" fill="#e5e2e1" />
+    </svg>
+  )
+}
 
 function resolveHoveredZone(
   event: DragOverEvent | DragEndEvent,
@@ -80,6 +101,7 @@ function Sidebar() {
   const shapeExpanded = isSidebarShapeExpanded(phase)
   const contentVisible = isSidebarContentVisible(phase)
   const canToggle = phase === 'expanded' || phase === 'collapsed'
+  const [settingsOpen, setSettingsOpen] = useState(false)
   const [dropTarget, setDropTarget] = useState<{
     id: string
     zone: DropZone
@@ -131,40 +153,52 @@ function Sidebar() {
   }
 
   return (
-    <aside
-      style={{ gridArea: 'sidebar' }}
-      className={cn(
-        'flex shrink-0 flex-col self-start justify-self-start overflow-hidden bg-card shadow-none transition-[width,height] duration-[400ms] ease-[cubic-bezier(0.77,0,0.175,1)]',
-        os === 'linux' ? 'rounded-2xl' : '',
-        shapeExpanded ? 'h-full w-sidebar-width' : 'h-[68px] w-[216px]',
-      )}
-    >
-      <div className="flex items-center justify-between gap-3 px-5 pt-5 pb-4">
-        <div className="flex items-center gap-2">
-          <Tooltip delayDuration={500}>
-            <TooltipTrigger asChild>
-              <button
-                type="button"
-                aria-label="Configurações da conta"
-                className="size-8 rounded-full bg-secondary-container transition-colors duration-200 hover:brightness-110 active:brightness-90"
-              />
-            </TooltipTrigger>
-            <TooltipContent>Configurações da conta</TooltipContent>
-          </Tooltip>
-          <Tooltip delayDuration={500}>
-            <TooltipTrigger asChild>
-              <button
-                type="button"
-                aria-label="Buscar"
-                className="flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors duration-200 hover:bg-accent hover:text-accent-foreground active:bg-accent active:text-accent-foreground active:brightness-90"
-              >
-                <SearchIcon className="size-4" />
-              </button>
-            </TooltipTrigger>
-            <TooltipContent>Buscar por um documento</TooltipContent>
-          </Tooltip>
-        </div>
-        <Tooltip delayDuration={500}>
+    <>
+      <aside
+        style={{ gridArea: 'sidebar' }}
+        className={cn(
+          'flex shrink-0 flex-col self-start justify-self-start overflow-hidden bg-card shadow-none transition-[width,height] duration-[400ms] ease-[cubic-bezier(0.77,0,0.175,1)]',
+          os === 'linux' ? 'rounded-2xl' : '',
+          shapeExpanded ? 'h-full w-sidebar-width' : 'h-[68px] w-[216px]',
+        )}
+      >
+        <div className="flex items-center justify-between gap-3 px-5 pt-5 pb-4">
+          <div className="flex items-center gap-2">
+            <Tooltip delayDuration={0}>
+              <TooltipTrigger asChild>
+                <div className="flex size-8 shrink-0 items-center justify-center rounded-full overflow-hidden transition-transform duration-200 hover:scale-105">
+                  <DicebearAvatar />
+                </div>
+              </TooltipTrigger>
+              <TooltipContent>Perfil do usuário</TooltipContent>
+            </Tooltip>
+            <Tooltip delayDuration={0}>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  aria-label="Configurações"
+                  onClick={() => setSettingsOpen(true)}
+                  className="flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors duration-200 hover:bg-accent hover:text-accent-foreground active:bg-accent active:text-accent-foreground active:brightness-90"
+                >
+                  <SettingsIcon className="size-4" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent>Configurações</TooltipContent>
+            </Tooltip>
+            <Tooltip delayDuration={0}>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  aria-label="Buscar"
+                  className="flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors duration-200 hover:bg-accent hover:text-accent-foreground active:bg-accent active:text-accent-foreground active:brightness-90"
+                >
+                  <SearchIcon className="size-4" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent>Buscar por um documento</TooltipContent>
+            </Tooltip>
+          </div>
+        <Tooltip delayDuration={0}>
           <TooltipTrigger asChild>
             <button
               type="button"
@@ -232,6 +266,9 @@ function Sidebar() {
         )}
       </AnimatePresence>
     </aside>
+
+    <SettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} />
+    </>
   )
 }
 
