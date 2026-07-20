@@ -26,13 +26,13 @@ function PageRoute() {
   }
 
   return (
-    <div className="flex h-full flex-col gap-6">
-      {breadcrumb && !sidebarLayoutCollapsed && (
+    <div className="flex h-full flex-col gap-6 pt-9">
+      {/*{breadcrumb && !sidebarLayoutCollapsed && (
         <Breadcrumb
           workspaceTitle={breadcrumb.workspaceTitle}
           pageTitle={breadcrumb.pageTitle}
         />
-      )}
+      )}*/}
       <h1 className="text-headline-lg text-foreground">{page.title}</h1>
     </div>
   )

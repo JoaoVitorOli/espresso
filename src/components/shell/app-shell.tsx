@@ -33,13 +33,18 @@ function AppShell({ children }: { children: ReactNode }) {
       >
         <Sidebar />
 
-        {layoutCollapsed && breadcrumb && (
-          <div style={{ gridArea: 'header' }} className="flex items-center">
+        {breadcrumb && (
+          <motion.div
+            // style={{ left: layoutCollapsed ? '256px' : '355px' }}
+            animate={{ left: layoutCollapsed ? '256px' : '355px' }}
+            className="flex items-center fixed top-11 p-2 px-3 bg-card rounded-xl"
+          >
             <Breadcrumb
               workspaceTitle={breadcrumb.workspaceTitle}
               pageTitle={breadcrumb.pageTitle}
+              className=''
             />
-          </div>
+          </motion.div>
         )}
 
         <motion.main
