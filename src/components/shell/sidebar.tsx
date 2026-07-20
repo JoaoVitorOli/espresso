@@ -48,22 +48,19 @@ import { WorkspaceTree } from './workspace-tree'
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const
 
+const DICEBEAR_AVATAR_URL =
+  'https://api.dicebear.com/10.x/bottts-neutral/svg?eyesVariant=bulging,eva,hearts&mouthVariant=bite,diagram,smile01,smile02&textureVariant=circuits,dirty02,grunge02&seed=vz5jweyh'
+
 function DicebearAvatar({ className }: { className?: string }) {
   return (
-    <svg
-      viewBox="0 0 100 100"
-      className={cn('size-8 shrink-0 rounded-full bg-surface-container-high border border-border/40 overflow-hidden', className)}
-    >
-      <circle cx="50" cy="50" r="50" fill="#2a2a2a" />
-      <circle cx="50" cy="42" r="22" fill="#ccff00" />
-      <circle cx="42" cy="38" r="3" fill="#131313" />
-      <circle cx="58" cy="38" r="3" fill="#131313" />
-      <rect x="36" y="33" width="13" height="9" rx="2.5" fill="none" stroke="#131313" strokeWidth="2.2" />
-      <rect x="51" y="33" width="13" height="9" rx="2.5" fill="none" stroke="#131313" strokeWidth="2.2" />
-      <line x1="49" y1="37" x2="51" y2="37" stroke="#131313" strokeWidth="2.2" />
-      <path d="M 43 48 Q 50 54 57 48" fill="none" stroke="#131313" strokeWidth="2.5" strokeLinecap="round" />
-      <path d="M 18 90 C 18 68 34 58 50 58 C 66 58 82 68 82 90 Z" fill="#e5e2e1" />
-    </svg>
+    <img
+      src={DICEBEAR_AVATAR_URL}
+      alt="Avatar do usuário"
+      className={cn(
+        'size-8 shrink-0 rounded-full bg-surface-container-high border border-border/40 overflow-hidden object-cover select-none',
+        className,
+      )}
+    />
   )
 }
 

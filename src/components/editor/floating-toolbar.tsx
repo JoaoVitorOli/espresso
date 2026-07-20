@@ -10,10 +10,12 @@ import {
   BoldIcon,
   CodeIcon,
   ItalicIcon,
+  LinkIcon,
   PaletteIcon,
   StrikethroughIcon,
   UnderlineIcon,
 } from 'lucide-react'
+import type { TElement } from 'platejs'
 import { KEYS } from 'platejs'
 import {
   useEditorId,
@@ -102,8 +104,8 @@ function ColorPicker({ onDone }: { onDone: () => void }) {
 
   return (
     <div
-      className="absolute top-full left-0 z-50 mt-1 w-56 rounded-md border border-border bg-popover p-3 shadow-[0_16px_40px_0_rgba(0,0,0,0.35)]"
-      onMouseDown={(event) => event.preventDefault()}
+      className="absolute top-full left-0 z-50 mt-1 w-56 rounded-md border border-border bg-popover p-3 shadow-[0_16px_40px_0_rgba(0,0,0,0.35)] animate-in fade-in-0 zoom-in-95 duration-150"
+      onMouseDown={(event) => event.stopPropagation()}
     >
       <div className="grid grid-cols-5 gap-1.5">
         {TEXT_COLORS.map((color) => (
@@ -147,10 +149,126 @@ function ColorPicker({ onDone }: { onDone: () => void }) {
   )
 }
 
+function LinkPicker({ onDone }: { onDone: () => void }) {
+  const editor = useEditorRef()
+
+  const selectedText = useEditorSelector((state) => {
+    if (!state.selection) return ''
+    return state.api.string(state.selection)
+  }, [])
+
+  const existingLinkNode = useEditorSelector((state) => {
+    const entry = state.api.node<TElement>({ match: { type: KEYS.a } })
+    return entry?.[0] as { url?: string } | undefined
+  }, [])
+
+  const [text, setText] = useState(selectedText)
+  const [url, setUrl] = useState(existingLinkNode?.url ?? '')
+
+  function handleApply() {
+    if (!url.trim()) return
+
+    const formattedUrl = /^https?:\/\//i.test(url.trim())
+      ? url.trim()
+      : `https://${url.trim()}`
+
+    const linkText = text.trim() || formattedUrl
+
+    if (!editor.api.isCollapsed()) {
+      editor.tf.deleteFragment()
+    }
+
+    editor.tf.unwrapNodes({ match: { type: KEYS.a } })
+
+    editor.tf.insertNodes({
+      type: KEYS.a,
+      url: formattedUrl,
+      children: [{ text: linkText }],
+    })
+
+    editor.tf.focus()
+    onDone()
+  }
+
+  function handleRemove() {
+    editor.tf.unwrapNodes({ match: { type: KEYS.a } })
+    editor.tf.focus()
+    onDone()
+  }
+
+  return (
+    <div
+      className="absolute top-full left-0 z-50 mt-1 flex w-72 flex-col gap-2.5 rounded-md border border-border bg-popover p-3 shadow-[0_16px_40px_0_rgba(0,0,0,0.35)] animate-in fade-in-0 zoom-in-95 duration-150"
+      onMouseDown={(e) => e.stopPropagation()}
+    >
+      <div className="flex flex-col gap-1">
+        <label className="text-label-sm font-semibold text-muted-foreground">
+          Texto
+        </label>
+        <input
+          type="text"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder="Texto do link"
+          className="rounded-md border border-border bg-surface-container-lowest px-2.5 py-1.5 text-label-md text-foreground outline-none focus:border-primary"
+        />
+      </div>
+
+      <div className="flex flex-col gap-1">
+        <label className="text-label-sm font-semibold text-muted-foreground">
+          URL
+        </label>
+        <input
+          type="text"
+          autoFocus
+          value={url}
+          onChange={(e) => setUrl(e.target.value)}
+          placeholder="https://exemplo.com"
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault()
+              handleApply()
+            }
+          }}
+          className="rounded-md border border-border bg-surface-container-lowest px-2.5 py-1.5 text-label-md text-foreground outline-none focus:border-primary"
+        />
+      </div>
+
+      <div className="flex items-center justify-between gap-2 pt-1">
+        {existingLinkNode ? (
+          <button
+            type="button"
+            onClick={handleRemove}
+            className="rounded-md px-2.5 py-1 text-label-sm text-destructive hover:bg-destructive/10"
+          >
+            Remover
+          </button>
+        ) : (
+          <div />
+        )}
+
+        <button
+          type="button"
+          onClick={handleApply}
+          className="rounded-md bg-primary px-3 py-1.5 text-label-sm font-semibold text-primary-foreground hover:brightness-110 active:brightness-90"
+        >
+          Aplicar
+        </button>
+      </div>
+    </div>
+  )
+}
+
 function FloatingToolbar() {
   const editorId = useEditorId()
   const focusedEditorId = useEventEditorValue('focus')
   const [colorOpen, setColorOpen] = useState(false)
+  const [linkOpen, setLinkOpen] = useState(false)
+
+  const hasLinkNode = useEditorSelector(
+    (state) => !!state.api.node({ match: { type: KEYS.a } }),
+    [],
+  )
 
   const state = useFloatingToolbarState({
     editorId,
@@ -164,6 +282,7 @@ function FloatingToolbar() {
 
   if (hidden) {
     if (colorOpen) setColorOpen(false)
+    if (linkOpen) setLinkOpen(false)
     return null
   }
 
@@ -171,7 +290,7 @@ function FloatingToolbar() {
     <div
       ref={floatingRef}
       {...floatingProps}
-      className="z-50 flex items-center gap-0.5 rounded-md border border-border bg-popover p-1 shadow-[0_16px_40px_0_rgba(0,0,0,0.35)]"
+      className="z-50 flex items-center gap-0.5 rounded-md border border-border bg-popover p-1 shadow-[0_16px_40px_0_rgba(0,0,0,0.35)] animate-in fade-in-0 zoom-in-95 duration-150"
     >
       {MARKS.map((mark) => (
         <MarkButton
@@ -184,10 +303,34 @@ function FloatingToolbar() {
       <div className="relative">
         <button
           type="button"
+          aria-label="Link"
+          aria-expanded={linkOpen}
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={() => {
+            setLinkOpen((open) => !open)
+            if (colorOpen) setColorOpen(false)
+          }}
+          className={cn(
+            'flex size-8 items-center justify-center rounded-md transition-colors duration-150',
+            linkOpen || hasLinkNode
+              ? 'bg-primary text-primary-foreground'
+              : 'text-foreground hover:bg-surface-container-highest',
+          )}
+        >
+          <LinkIcon className="size-4" />
+        </button>
+        {linkOpen && <LinkPicker onDone={() => setLinkOpen(false)} />}
+      </div>
+      <div className="relative">
+        <button
+          type="button"
           aria-label="Cor do texto"
           aria-expanded={colorOpen}
           onMouseDown={(event) => event.preventDefault()}
-          onClick={() => setColorOpen((open) => !open)}
+          onClick={() => {
+            setColorOpen((open) => !open)
+            if (linkOpen) setLinkOpen(false)
+          }}
           className={cn(
             'flex size-8 items-center justify-center rounded-md transition-colors duration-150',
             colorOpen

@@ -43,6 +43,7 @@ import {
   NumberedListElement,
 } from './nodes/list-node'
 import { AudioElement, FileElement, VideoElement } from './nodes/media-nodes'
+import { LinkElement } from './nodes/link-node'
 import { PageLinkElement } from './nodes/page-link-node'
 import { ParagraphElement } from './nodes/paragraph-node'
 import { SlashInputElement } from './nodes/slash-node'
@@ -56,6 +57,14 @@ const PageLinkPlugin = createPlatePlugin({
     isElement: true,
     isInline: true,
     isVoid: true,
+  },
+})
+
+const LinkPlugin = createPlatePlugin({
+  key: KEYS.a,
+  node: {
+    isElement: true,
+    isInline: true,
   },
 })
 
@@ -93,6 +102,7 @@ const editorKit = [
   AudioPlugin.withComponent(AudioElement),
   FilePlugin.withComponent(FileElement),
   PageLinkPlugin.withComponent(PageLinkElement),
+  LinkPlugin.withComponent(LinkElement),
   BoldPlugin,
   ItalicPlugin,
   UnderlinePlugin,

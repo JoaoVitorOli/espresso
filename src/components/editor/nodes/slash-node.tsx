@@ -141,7 +141,7 @@ function SlashInputElement(props: PlateElementProps) {
           onBlur={inputProps.onBlur}
           className="bg-transparent text-foreground outline-none"
         />
-        <span className="absolute top-full left-0 z-50 mt-1 max-h-80 w-72 overflow-y-auto rounded-md border border-border bg-popover p-2 shadow-[0_16px_40px_0_rgba(0,0,0,0.35)]">
+        <span className="absolute top-full left-0 z-50 mt-1 max-h-80 w-72 overflow-y-auto rounded-md border border-border bg-popover p-2 shadow-[0_16px_40px_0_rgba(0,0,0,0.35)] animate-in fade-in-0 zoom-in-95 duration-150">
           {flatItems.length === 0 && (
             <span className="block px-3 py-2 text-label-md text-muted-foreground">
               Nenhum resultado

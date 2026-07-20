@@ -67,25 +67,44 @@ function CodeLanguagePicker({
 function CodeBlockElement(props: PlateElementProps<TCodeBlockElement>) {
   const editor = useEditorRef()
 
+  function handleKeyDown(e: React.KeyboardEvent) {
+    if (
+      (e.key === 'Enter' && (e.metaKey || e.ctrlKey || e.shiftKey)) ||
+      e.key === 'Escape'
+    ) {
+      e.preventDefault()
+      const nextIndex = props.path[0] + 1
+      editor.tf.insertNodes(
+        { type: 'p', children: [{ text: '' }] },
+        { at: [nextIndex], select: true },
+      )
+    }
+  }
+
   return (
-    <PlateElement
-      {...props}
-      as="pre"
-      className="my-3 overflow-x-auto rounded-md bg-surface-container-lowest p-4 font-mono text-label-md break-words whitespace-pre-wrap text-foreground"
-    >
-      <div
-        contentEditable={false}
-        className="mb-2 flex items-center justify-end"
+    <div onKeyDown={handleKeyDown}>
+      <PlateElement
+        {...props}
+        as="pre"
+        className="group relative my-3 overflow-x-auto rounded-md bg-surface-container-lowest p-4 font-mono text-label-md break-words whitespace-pre-wrap text-foreground"
       >
-        <CodeLanguagePicker
-          lang={props.element.lang ?? 'plaintext'}
-          onChange={(value) =>
-            editor.tf.setNodes({ lang: value }, { at: props.path })
-          }
-        />
-      </div>
-      {props.children}
-    </PlateElement>
+        <div
+          contentEditable={false}
+          className="mb-2 flex items-center justify-between border-b border-border/30 pb-2 select-none"
+        >
+          <span className="text-label-sm font-semibold text-muted-foreground">
+            Código
+          </span>
+          <CodeLanguagePicker
+            lang={props.element.lang ?? 'plaintext'}
+            onChange={(value) =>
+              editor.tf.setNodes({ lang: value }, { at: props.path })
+            }
+          />
+        </div>
+        {props.children}
+      </PlateElement>
+    </div>
   )
 }
 
