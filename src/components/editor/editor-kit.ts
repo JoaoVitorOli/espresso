@@ -17,6 +17,7 @@ import {
   BulletedListPlugin,
   ListItemContentPlugin,
   ListItemPlugin,
+  ListPlugin,
   NumberedListPlugin,
   TodoListPlugin,
 } from '@platejs/list-classic/react'
@@ -48,7 +49,7 @@ import { PageLinkElement } from './nodes/page-link-node'
 import { ParagraphElement } from './nodes/paragraph-node'
 import { SlashInputElement } from './nodes/slash-node'
 import { TodoListElement } from './nodes/todo-node'
-import { ToggleElement } from './nodes/toggle-node'
+import { renderToggleContentWrapper, ToggleElement } from './nodes/toggle-node'
 import { ResetBlockPlugin } from './reset-block-plugin'
 
 const PageLinkPlugin = createPlatePlugin({
@@ -77,12 +78,15 @@ const editorKit = [
   HorizontalRulePlugin.withComponent(HrElement),
   CodeBlockPlugin.withComponent(CodeBlockElement),
   CodeLinePlugin.withComponent(CodeLineElement),
+  ListPlugin,
   BulletedListPlugin.withComponent(BulletedListElement),
   NumberedListPlugin.withComponent(NumberedListElement),
   ListItemPlugin.withComponent(ListItemElement),
   ListItemContentPlugin.withComponent(ListItemContentElement),
   TodoListPlugin.withComponent(TodoListElement),
-  TogglePlugin.withComponent(ToggleElement),
+  TogglePlugin.withComponent(ToggleElement).extend({
+    render: { aboveNodes: renderToggleContentWrapper },
+  }),
   IndentPlugin.configure({
     inject: {
       targetPlugins: [

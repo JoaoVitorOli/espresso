@@ -49,8 +49,7 @@ function AppShell({ children }: { children: ReactNode }) {
           <motion.div
             animate={{ left: layoutCollapsed ? '256px' : '355px' }}
             className={cn(
-              'flex items-center fixed top-9 p-2 px-3 bg-card z-20',
-              os === 'linux' ? 'rounded-xl' : '',
+              'flex items-center fixed top-9 p-2 px-3 bg-card z-20 rounded-xl'
             )}
           >
             <Breadcrumb

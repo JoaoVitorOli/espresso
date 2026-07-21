@@ -43,6 +43,7 @@ import {
   workspaceStore,
 } from '@/lib/workspace-store'
 
+import { SearchDialog } from './search-dialog'
 import { SettingsDialog } from './settings-dialog'
 import { WorkspaceTree } from './workspace-tree'
 
@@ -99,6 +100,7 @@ function Sidebar() {
   const contentVisible = isSidebarContentVisible(phase)
   const canToggle = phase === 'expanded' || phase === 'collapsed'
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
   const [dropTarget, setDropTarget] = useState<{
     id: string
     zone: DropZone
@@ -109,6 +111,17 @@ function Sidebar() {
 
   useEffect(() => {
     loadWorkspaceTree()
+  }, [])
+
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent) {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        setSearchOpen((open) => !open)
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
   }, [])
 
   async function handleAddWorkspace() {
@@ -154,8 +167,7 @@ function Sidebar() {
       <aside
         style={{ gridArea: 'sidebar' }}
         className={cn(
-          'flex shrink-0 flex-col self-start justify-self-start overflow-hidden bg-card shadow-none transition-[width,height] duration-[400ms] ease-[cubic-bezier(0.77,0,0.175,1)]',
-          os === 'linux' ? 'rounded-2xl' : '',
+          'flex shrink-0 flex-col self-start rounded-2xl justify-self-start overflow-hidden bg-card shadow-none transition-[width,height] duration-[400ms] ease-[cubic-bezier(0.77,0,0.175,1)]',
           shapeExpanded ? 'h-full w-sidebar-width' : 'h-[68px] w-[216px]',
         )}
       >
@@ -187,6 +199,7 @@ function Sidebar() {
                 <button
                   type="button"
                   aria-label="Buscar"
+                  onClick={() => setSearchOpen(true)}
                   className="flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors duration-200 hover:bg-accent hover:text-accent-foreground active:bg-accent active:text-accent-foreground active:brightness-90"
                 >
                   <SearchIcon className="size-4" />
@@ -265,6 +278,7 @@ function Sidebar() {
     </aside>
 
     <SettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} />
+    <SearchDialog open={searchOpen} onOpenChange={setSearchOpen} />
     </>
   )
 }

@@ -48,6 +48,7 @@ function SlashInputElement(props: PlateElementProps) {
   const cursorState = useHTMLInputCursorState(inputRef)
   const itemRefs = useRef<Map<number, HTMLButtonElement>>(new Map())
   const keyboardNavRef = useRef(false)
+  const lastPointerPosRef = useRef<{ x: number; y: number } | null>(null)
 
   const { props: inputProps, removeInput } = useComboboxInput({
     ref: inputRef,
@@ -93,6 +94,14 @@ function SlashInputElement(props: PlateElementProps) {
   function selectItem(item: SlashItem) {
     removeInput(true)
     item.onSelect(editor)
+  }
+
+  function handlePointerMove(event: React.MouseEvent, index: number) {
+    const { clientX, clientY } = event
+    const last = lastPointerPosRef.current
+    lastPointerPosRef.current = { x: clientX, y: clientY }
+    if (last && last.x === clientX && last.y === clientY) return
+    setActiveIndex(index)
   }
 
   function moveActive(direction: 1 | -1) {
@@ -166,7 +175,7 @@ function SlashInputElement(props: PlateElementProps) {
                     type="button"
                     onMouseDown={(event) => event.preventDefault()}
                     onClick={() => selectItem(item)}
-                    onMouseEnter={() => setActiveIndex(index)}
+                    onMouseMove={(event) => handlePointerMove(event, index)}
                     className={cn(
                       'flex w-full items-center gap-2.5 rounded-full px-3 py-1.5 text-left text-label-md text-foreground transition-colors duration-100',
                       index === clampedIndex &&

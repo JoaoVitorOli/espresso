@@ -3,6 +3,7 @@ import type { TElement } from 'platejs'
 import type { PlateEditor } from 'platejs/react'
 import { insertCodeBlock } from '@platejs/code-block'
 import { toggleBulletedList, toggleNumberedList } from '@platejs/list-classic'
+import { openNextToggles } from '@platejs/toggle/react'
 import {
   CodeIcon,
   FileIcon,
@@ -123,7 +124,10 @@ const SLASH_GROUPS: SlashGroup[] = [
         icon: SquareChevronRightIcon,
         label: 'Toggle',
         keywords: 'toggle recolher expandir collapse',
-        onSelect: (editor) => editor.tf.toggleBlock(KEYS.toggle),
+        onSelect: (editor) => {
+          openNextToggles(editor)
+          editor.tf.toggleBlock(KEYS.toggle)
+        },
       },
       {
         icon: TextQuoteIcon,

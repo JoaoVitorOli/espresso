@@ -3,13 +3,15 @@ import type { TElement } from 'platejs'
 import type { PlateElementProps } from 'platejs/react'
 import { PlateElement, useSelected } from 'platejs/react'
 
+import { AudioPlayer } from '@/components/media/audio-player'
+import { VideoPlayer } from '@/components/media/video-player'
 import { cn } from '@/lib/utils'
 
 type TMediaElement = TElement & { name?: string; url: string }
 
 function mediaFrame(selected: boolean) {
   return cn(
-    'overflow-hidden rounded-md transition-shadow duration-200',
+    'overflow-hidden rounded-xl transition-shadow duration-200',
     selected && 'ring-2 ring-primary',
   )
 }
@@ -20,8 +22,7 @@ function VideoElement(props: PlateElementProps<TMediaElement>) {
   return (
     <PlateElement {...props} className="my-3">
       <div contentEditable={false} className={mediaFrame(selected)}>
-        {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
-        <video controls src={props.element.url} className="w-full max-h-[480px]" />
+        <VideoPlayer src={props.element.url} />
       </div>
       {props.children}
     </PlateElement>
@@ -33,9 +34,14 @@ function AudioElement(props: PlateElementProps<TMediaElement>) {
 
   return (
     <PlateElement {...props} className="my-3">
-      <div contentEditable={false} className={mediaFrame(selected)}>
-        {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
-        <audio controls src={props.element.url} className="w-full" />
+      <div contentEditable={false}>
+        <AudioPlayer
+          src={props.element.url}
+          className={cn(
+            'transition-shadow duration-200',
+            selected && 'ring-2 ring-primary',
+          )}
+        />
       </div>
       {props.children}
     </PlateElement>

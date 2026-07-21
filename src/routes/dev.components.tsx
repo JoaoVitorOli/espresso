@@ -23,6 +23,13 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Input } from '@/components/ui/input'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { AudioPlayer } from '@/components/media/audio-player'
+import { VideoPlayer } from '@/components/media/video-player'
+
+const SAMPLE_VIDEO_URL =
+  'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4'
+const SAMPLE_AUDIO_URL =
+  'https://interactive-examples.mdn.mozilla.net/media/cc0-audio/t-rex-roar.mp3'
 
 export const Route = createFileRoute('/dev/components')({ component: ComponentsShowcase })
 
@@ -115,6 +122,20 @@ function ComponentsShowcase() {
           >
             Erro
           </Button>
+        </div>
+      </section>
+
+      <section className="flex flex-col gap-4 rounded-lg bg-card-foreground/5 p-container-padding">
+        <h2 className="text-label-sm text-muted-foreground uppercase">Vídeo</h2>
+        <div className="max-w-xl overflow-hidden rounded-xl">
+          <VideoPlayer src={SAMPLE_VIDEO_URL} />
+        </div>
+      </section>
+
+      <section className="flex flex-col gap-4 rounded-lg bg-card-foreground/5 p-container-padding">
+        <h2 className="text-label-sm text-muted-foreground uppercase">Áudio</h2>
+        <div className="max-w-md">
+          <AudioPlayer src={SAMPLE_AUDIO_URL} />
         </div>
       </section>
 
