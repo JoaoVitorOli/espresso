@@ -46,6 +46,7 @@ pub fn run() {
     })
     .invoke_handler(tauri::generate_handler![
       commands::attachments::save_attachment,
+      commands::attachments::cleanup_unused_attachments,
       commands::pages::create_page,
       commands::pages::get_page,
       commands::pages::list_pages,

@@ -63,9 +63,14 @@ async function pickAttachment(
   return { name: file.name, url }
 }
 
+async function cleanupUnusedAttachments(): Promise<string[]> {
+  return invoke<string[]>('cleanup_unused_attachments')
+}
+
 export {
   ATTACHMENT_ACCEPT,
   attachmentSizeError,
+  cleanupUnusedAttachments,
   MAX_ATTACHMENT_BYTES,
   pickAttachment,
 }

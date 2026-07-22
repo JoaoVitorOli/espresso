@@ -1,5 +1,6 @@
+import { useState } from 'react'
 import { useStore } from '@tanstack/react-store'
-import { CheckIcon, LayoutIcon, UserIcon } from 'lucide-react'
+import { CheckIcon, LayoutIcon, TrashIcon, UserIcon } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { Button } from '@/components/ui/button'
@@ -15,6 +16,7 @@ import {
   setContentWidthPreset,
   settingsStore,
 } from '@/stores/settings-store'
+import { cleanupUnusedAttachments } from '@/utils/attachments'
 import { cn } from '@/lib/utils'
 
 function GoogleIcon({ className }: { className?: string }) {
@@ -51,11 +53,31 @@ function SettingsDialog({
     settingsStore,
     (state) => state.contentWidthPreset,
   )
+  const [cleaningUp, setCleaningUp] = useState(false)
 
   function handleGoogleLogin() {
     toast.info('Login com Google em desenvolvimento', {
       description: 'A integração com conta Google estará disponível em breve.',
     })
+  }
+
+  async function handleCleanupAttachments() {
+    setCleaningUp(true)
+    try {
+      const deleted = await cleanupUnusedAttachments()
+      if (deleted.length === 0) {
+        toast.success('Nenhum anexo órfão encontrado')
+      } else {
+        toast.success(
+          `${deleted.length} ${deleted.length === 1 ? 'anexo removido' : 'anexos removidos'}`,
+          { description: 'Arquivos que não estão mais em nenhuma página foram apagados do R2.' },
+        )
+      }
+    } catch (error) {
+      toast.error('Não foi possível limpar os anexos', { description: String(error) })
+    } finally {
+      setCleaningUp(false)
+    }
   }
 
   function handleSelectPreset(presetId: (typeof CONTENT_WIDTH_PRESETS)[number]['id']) {
@@ -142,6 +164,31 @@ function SettingsDialog({
               )
             })}
           </div>
+        </div>
+
+        {/* Seção de Armazenamento */}
+        <div className="flex flex-col gap-3">
+          <div className="flex items-center gap-2">
+            <TrashIcon className="size-4 text-muted-foreground" />
+            <h3 className="text-label-md font-semibold text-foreground">
+              Armazenamento
+            </h3>
+          </div>
+          <p className="text-body-md text-muted-foreground">
+            Remove do R2 os anexos (imagens, vídeos, áudios, arquivos) que não estão mais
+            usados em nenhuma página.
+          </p>
+
+          <Button
+            type="button"
+            variant="outline"
+            disabled={cleaningUp}
+            onClick={handleCleanupAttachments}
+            className="w-fit rounded-full py-2.5 gap-2.5 border-border/80 bg-background font-medium text-foreground transition-all duration-200 hover:bg-accent hover:text-accent-foreground active:scale-[0.97]"
+          >
+            <TrashIcon className="size-4" />
+            {cleaningUp ? 'Limpando…' : 'Limpar anexos não usados'}
+          </Button>
         </div>
       </DialogContent>
     </Dialog>

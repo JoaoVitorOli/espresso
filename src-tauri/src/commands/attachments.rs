@@ -1,6 +1,9 @@
 use crate::attachments::{percent_decode, validate_attachment_size};
-use crate::r2::{load_r2_config_from_env, object_key, public_url, upload_object};
+use crate::db::pages;
+use crate::db::AppState;
+use crate::r2::{cleanup_unused_objects, load_r2_config_from_env, object_key, public_url, upload_object};
 use tauri::ipc::{InvokeBody, Request};
+use tauri::State;
 
 #[tauri::command]
 pub async fn save_attachment(request: Request<'_>) -> Result<String, String> {
@@ -31,4 +34,27 @@ pub async fn save_attachment(request: Request<'_>) -> Result<String, String> {
     upload_object(&config, &key, &content_type, data).await?;
 
     Ok(public_url(&config, &key))
+}
+
+#[tauri::command]
+pub async fn cleanup_unused_attachments(state: State<'_, AppState>) -> Result<Vec<String>, String> {
+    let referenced_texts: Vec<String> = {
+        let conn = state.db.lock().map_err(|e| e.to_string())?;
+        pages::list_pages(&conn)
+            .map_err(|e| e.to_string())?
+            .into_iter()
+            .flat_map(|page| {
+                [
+                    Some(page.content),
+                    page.banner_url,
+                    page.icon_image_url,
+                ]
+            })
+            .flatten()
+            .collect()
+    };
+
+    let config = load_r2_config_from_env()?;
+    let refs: Vec<&str> = referenced_texts.iter().map(String::as_str).collect();
+    cleanup_unused_objects(&config, &refs).await
 }
