@@ -15,9 +15,22 @@ export type Page = PageRow & {
   updated_at: string
 }
 
+export type Tag = {
+  id: string
+  name: string
+  color: string
+}
+
+export type PageTag = {
+  pageId: string
+  tagId: string
+}
+
 type WorkspaceStoreState = {
   workspaces: Workspace[]
   pages: Page[]
+  tags: Tag[]
+  pageTags: PageTag[]
   status: 'idle' | 'loading' | 'loaded' | 'error'
   error: string | null
 }
@@ -25,6 +38,8 @@ type WorkspaceStoreState = {
 export const workspaceStore = new Store<WorkspaceStoreState>({
   workspaces: [],
   pages: [],
+  tags: [],
+  pageTags: [],
   status: 'idle',
   error: null,
 })
@@ -37,14 +52,18 @@ export async function loadWorkspaceTree() {
   }))
 
   try {
-    const [workspaces, pages] = await Promise.all([
+    const [workspaces, pages, tags, pageTags] = await Promise.all([
       invoke<Workspace[]>('list_workspaces'),
       invoke<Page[]>('list_pages'),
+      invoke<Tag[]>('list_tags'),
+      invoke<PageTag[]>('list_page_tags'),
     ])
     workspaceStore.setState((state) => ({
       ...state,
       workspaces,
       pages,
+      tags,
+      pageTags,
       status: 'loaded',
     }))
   } catch (error) {
@@ -156,6 +175,43 @@ export async function deleteWorkspace(id: string) {
 export async function deletePage(id: string) {
   await invoke('delete_page', { id })
   await loadWorkspaceTree()
+}
+
+export async function createTag(name: string) {
+  const tag = await invoke<Tag>('create_tag', { name })
+  workspaceStore.setState((state) => ({
+    ...state,
+    tags: [...state.tags, tag],
+  }))
+  return tag
+}
+
+export async function deleteTag(id: string) {
+  await invoke('delete_tag', { id })
+  workspaceStore.setState((state) => ({
+    ...state,
+    tags: state.tags.filter((tag) => tag.id !== id),
+    pageTags: state.pageTags.filter((pageTag) => pageTag.tagId !== id),
+  }))
+}
+
+export async function addPageTag(pageId: string, tagId: string) {
+  await invoke('add_page_tag', { pageId, tagId })
+  workspaceStore.setState((state) =>
+    state.pageTags.some((pageTag) => pageTag.pageId === pageId && pageTag.tagId === tagId)
+      ? state
+      : { ...state, pageTags: [...state.pageTags, { pageId, tagId }] },
+  )
+}
+
+export async function removePageTag(pageId: string, tagId: string) {
+  await invoke('remove_page_tag', { pageId, tagId })
+  workspaceStore.setState((state) => ({
+    ...state,
+    pageTags: state.pageTags.filter(
+      (pageTag) => !(pageTag.pageId === pageId && pageTag.tagId === tagId),
+    ),
+  }))
 }
 
 export type PageSearchResult = {

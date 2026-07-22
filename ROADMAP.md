@@ -58,10 +58,10 @@ Marco visual grande: já dá pra escrever e ver a UI do editor batendo com a ref
 - [x] Command palette (Cmd+K): busca por título (SQL `LIKE`) e conteúdo (FTS5, multi-token) via comando `search_pages` — `src-tauri/src/db/search.rs` (TDD) + `src/components/shell/search-dialog.tsx`
 - [x] Painel de backlinks na página — comando `list_backlinks` (TDD) + `src/components/editor/backlinks-panel.tsx`
 
-### Fase 7 — Tags
+### Fase 7 — Tags (concluído)
 
-- [ ] Schema `tags`/`page_tags` (se não tiver entrado inteiro na Fase 1, completar aqui)
-- [ ] UI de chips — seção "Chips & Tags" do DESIGN.md (cor a 15% de opacidade, efeito glow)
+- [x] Schema `tags`/`page_tags` (já existia desde a Fase 1); comandos Rust de CRUD + associação a páginas (TDD, 10 testes) — `src-tauri/src/db/tags.rs`
+- [x] UI de chips — `bg-primary/15` + `text-primary` (glow), decisão do usuário: cor única (lime), sem paleta por tag apesar da coluna `tags.color` existir no schema — `src/components/tags/tag-chip.tsx` + `src/components/tags/page-tags-picker.tsx` (busca/cria/aplica/remove tag na página)
 
 ### Fase 8 — Anexos (Cloudflare R2)
 

@@ -6,6 +6,7 @@ import { BacklinksPanel } from '@/components/editor/backlinks-panel'
 import { PageEditor } from '@/components/editor/page-editor'
 import { PageIconPicker } from '@/components/page-appearance/page-icon-picker'
 import { AddBannerButton, PageBanner } from '@/components/page-appearance/page-banner'
+import { PageTagsPicker } from '@/components/tags/page-tags-picker'
 import { workspaceStore } from '@/stores/workspace-store'
 
 export const Route = createFileRoute('/page/$pageId')({ component: PageRoute })
@@ -55,6 +56,7 @@ function PageRoute() {
             )}
           </div>
           <h1 className="text-headline-lg text-foreground">{page.title}</h1>
+          <PageTagsPicker pageId={page.id} />
         </div>
       </div>
       <PageEditor key={page.id} pageId={page.id} content={page.content} />
