@@ -3,6 +3,7 @@ use std::time::Duration;
 
 use rusty_s3::actions::ListObjectsV2;
 use rusty_s3::{Bucket, Credentials, S3Action, UrlStyle};
+use serde::Serialize;
 use url::Url;
 
 use crate::attachments::sanitize_file_name;
@@ -186,22 +187,51 @@ pub fn extract_referenced_keys(texts: &[&str], public_url_base: &str) -> HashSet
     keys
 }
 
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CleanupReport {
+    pub scanned: usize,
+    pub referenced: usize,
+    pub deleted: Vec<String>,
+    pub failed: Vec<(String, String)>,
+}
+
 pub async fn cleanup_unused_objects(
     config: &R2Config,
     referenced_texts: &[&str],
-) -> Result<Vec<String>, String> {
+) -> Result<CleanupReport, String> {
     let referenced = extract_referenced_keys(referenced_texts, &config.public_url_base);
     let all_keys = list_all_keys(config).await?;
 
-    let mut deleted = Vec::new();
+    log::info!(
+        "attachment cleanup: {} object(s) in bucket, {} referenced key(s) found",
+        all_keys.len(),
+        referenced.len()
+    );
+
+    let mut report = CleanupReport {
+        scanned: all_keys.len(),
+        referenced: referenced.len(),
+        ..Default::default()
+    };
+
     for key in all_keys {
-        if !referenced.contains(&key) {
-            delete_object(config, &key).await?;
-            deleted.push(key);
+        if referenced.contains(&key) {
+            continue;
+        }
+        match delete_object(config, &key).await {
+            Ok(()) => {
+                log::info!("attachment cleanup: deleted {key}");
+                report.deleted.push(key);
+            }
+            Err(err) => {
+                log::error!("attachment cleanup: failed to delete {key}: {err}");
+                report.failed.push((key, err));
+            }
         }
     }
 
-    Ok(deleted)
+    Ok(report)
 }
 
 #[cfg(test)]

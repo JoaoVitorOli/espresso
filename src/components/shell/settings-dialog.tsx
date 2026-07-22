@@ -64,13 +64,28 @@ function SettingsDialog({
   async function handleCleanupAttachments() {
     setCleaningUp(true)
     try {
-      const deleted = await cleanupUnusedAttachments()
-      if (deleted.length === 0) {
-        toast.success('Nenhum anexo órfão encontrado')
+      const report = await cleanupUnusedAttachments()
+      console.log('cleanup_unused_attachments report', report)
+
+      if (report.failed.length > 0) {
+        toast.error(
+          `${report.failed.length} falha(s) ao apagar`,
+          {
+            description: report.failed
+              .map(([key, error]) => `${key}: ${error}`)
+              .join('\n'),
+          },
+        )
+      } else if (report.deleted.length === 0) {
+        toast.success('Nenhum anexo órfão encontrado', {
+          description: `${report.scanned} arquivo(s) no bucket, ${report.referenced} referenciado(s).`,
+        })
       } else {
         toast.success(
-          `${deleted.length} ${deleted.length === 1 ? 'anexo removido' : 'anexos removidos'}`,
-          { description: 'Arquivos que não estão mais em nenhuma página foram apagados do R2.' },
+          `${report.deleted.length} ${report.deleted.length === 1 ? 'anexo removido' : 'anexos removidos'}`,
+          {
+            description: `${report.scanned} arquivo(s) no bucket, ${report.referenced} referenciado(s).`,
+          },
         )
       }
     } catch (error) {

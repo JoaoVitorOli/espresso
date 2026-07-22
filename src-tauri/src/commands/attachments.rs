@@ -1,7 +1,10 @@
 use crate::attachments::{percent_decode, validate_attachment_size};
 use crate::db::pages;
 use crate::db::AppState;
-use crate::r2::{cleanup_unused_objects, load_r2_config_from_env, object_key, public_url, upload_object};
+use crate::r2::{
+    cleanup_unused_objects, load_r2_config_from_env, object_key, public_url, upload_object,
+    CleanupReport,
+};
 use tauri::ipc::{InvokeBody, Request};
 use tauri::State;
 
@@ -37,7 +40,7 @@ pub async fn save_attachment(request: Request<'_>) -> Result<String, String> {
 }
 
 #[tauri::command]
-pub async fn cleanup_unused_attachments(state: State<'_, AppState>) -> Result<Vec<String>, String> {
+pub async fn cleanup_unused_attachments(state: State<'_, AppState>) -> Result<CleanupReport, String> {
     let referenced_texts: Vec<String> = {
         let conn = state.db.lock().map_err(|e| e.to_string())?;
         pages::list_pages(&conn)

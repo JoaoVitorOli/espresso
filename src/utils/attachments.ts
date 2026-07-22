@@ -63,8 +63,15 @@ async function pickAttachment(
   return { name: file.name, url }
 }
 
-async function cleanupUnusedAttachments(): Promise<string[]> {
-  return invoke<string[]>('cleanup_unused_attachments')
+type CleanupReport = {
+  scanned: number
+  referenced: number
+  deleted: string[]
+  failed: [string, string][]
+}
+
+async function cleanupUnusedAttachments(): Promise<CleanupReport> {
+  return invoke<CleanupReport>('cleanup_unused_attachments')
 }
 
 export {
@@ -74,4 +81,4 @@ export {
   MAX_ATTACHMENT_BYTES,
   pickAttachment,
 }
-export type { AttachmentKind }
+export type { AttachmentKind, CleanupReport }
