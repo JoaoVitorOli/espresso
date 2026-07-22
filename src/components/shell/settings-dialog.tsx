@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useStore } from '@tanstack/react-store'
-import { CheckIcon, LayoutIcon, TrashIcon, UserIcon } from 'lucide-react'
+import { CheckIcon, LayoutIcon, LogOutIcon, RefreshCwIcon, TrashIcon, UserIcon } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { Button } from '@/components/ui/button'
@@ -16,8 +16,13 @@ import {
   setContentWidthPreset,
   settingsStore,
 } from '@/stores/settings-store'
+import { authStore } from '@/stores/auth-store'
+import { signInWithGoogle, signOut } from '@/utils/auth'
 import { cleanupUnusedAttachments } from '@/utils/attachments'
+import { runSync } from '@/utils/sync'
 import { cn } from '@/lib/utils'
+
+import { LogoutConfirmDialog } from './logout-confirm-dialog'
 
 function GoogleIcon({ className }: { className?: string }) {
   return (
@@ -54,11 +59,47 @@ function SettingsDialog({
     (state) => state.contentWidthPreset,
   )
   const [cleaningUp, setCleaningUp] = useState(false)
+  const [signingIn, setSigningIn] = useState(false)
+  const [syncing, setSyncing] = useState(false)
+  const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false)
+  const session = useStore(authStore, (state) => state.session)
 
-  function handleGoogleLogin() {
-    toast.info('Login com Google em desenvolvimento', {
-      description: 'A integração com conta Google estará disponível em breve.',
-    })
+  async function handleGoogleLogin() {
+    setSigningIn(true)
+    try {
+      await signInWithGoogle()
+    } catch (error) {
+      toast.error('Não foi possível iniciar o login', { description: String(error) })
+    } finally {
+      setSigningIn(false)
+    }
+  }
+
+  async function handleLogout() {
+    try {
+      await signOut()
+    } catch (error) {
+      toast.error('Não foi possível sair da conta', { description: String(error) })
+    }
+  }
+
+  async function handleSync() {
+    setSyncing(true)
+    try {
+      const summary = await runSync()
+      const total = summary.pushed + summary.pulled + summary.conflicts
+      if (total === 0) {
+        toast.success('Tudo sincronizado', { description: 'Nenhuma mudança pendente.' })
+      } else {
+        toast.success('Sincronização concluída', {
+          description: `${summary.pushed} enviada(s), ${summary.pulled} recebida(s), ${summary.conflicts} conflito(s).`,
+        })
+      }
+    } catch (error) {
+      toast.error('Não foi possível sincronizar', { description: String(error) })
+    } finally {
+      setSyncing(false)
+    }
   }
 
   async function handleCleanupAttachments() {
@@ -120,28 +161,65 @@ function SettingsDialog({
         {/* Seção de Conta / Login */}
         <div className="flex flex-col gap-4 rounded-lg border border-border/60 bg-surface-container-low/70 p-5">
           <div className="flex items-center gap-3.5">
-            <div className="flex size-11 items-center justify-center rounded-full bg-secondary-container text-muted-foreground">
-              <UserIcon className="size-5.5" />
+            <div className="flex size-11 items-center justify-center overflow-hidden rounded-full bg-secondary-container text-muted-foreground">
+              {session?.user.user_metadata.avatar_url ? (
+                <img
+                  src={session.user.user_metadata.avatar_url}
+                  alt=""
+                  className="size-full object-cover"
+                />
+              ) : (
+                <UserIcon className="size-5.5" />
+              )}
             </div>
             <div className="flex flex-col">
               <span className="text-body-lg font-semibold text-foreground">
-                Conta de Usuário
+                {session
+                  ? session.user.user_metadata.full_name ?? session.user.email
+                  : 'Conta de Usuário'}
               </span>
               <span className="text-body-md text-muted-foreground">
-                Conecte-se para sincronizar seus documentos e preferências
+                {session
+                  ? session.user.email
+                  : 'Conecte-se para sincronizar seus documentos e preferências'}
               </span>
             </div>
           </div>
 
-          <Button
-            type="button"
-            variant="outline"
-            onClick={handleGoogleLogin}
-            className="w-full rounded-full py-2.5 justify-center gap-3 border-border/80 bg-background font-medium text-foreground transition-all duration-200 hover:bg-accent hover:text-accent-foreground active:scale-[0.97]"
-          >
-            <GoogleIcon className="size-4" />
-            Fazer login com o Google
-          </Button>
+          {session ? (
+            <div className="flex flex-col gap-2.5 sm:flex-row">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={syncing}
+                onClick={handleSync}
+                className="w-full rounded-full py-2.5 justify-center gap-2.5 border-border/80 bg-background font-medium text-foreground transition-all duration-200 hover:bg-accent hover:text-accent-foreground active:scale-[0.97]"
+              >
+                <RefreshCwIcon className={cn('size-4', syncing && 'animate-spin')} />
+                {syncing ? 'Sincronizando…' : 'Sincronizar agora'}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setLogoutConfirmOpen(true)}
+                className="w-full rounded-full py-2.5 justify-center gap-3 border-border/80 bg-background font-medium text-foreground transition-all duration-200 hover:bg-accent hover:text-accent-foreground active:scale-[0.97]"
+              >
+                <LogOutIcon className="size-4" />
+                Sair da conta
+              </Button>
+            </div>
+          ) : (
+            <Button
+              type="button"
+              variant="outline"
+              disabled={signingIn}
+              onClick={handleGoogleLogin}
+              className="w-full rounded-full py-2.5 justify-center gap-3 border-border/80 bg-background font-medium text-foreground transition-all duration-200 hover:bg-accent hover:text-accent-foreground active:scale-[0.97]"
+            >
+              <GoogleIcon className="size-4" />
+              {signingIn ? 'Abrindo navegador…' : 'Fazer login com o Google'}
+            </Button>
+          )}
         </div>
 
         {/* Seção de Largura do Conteúdo com Opções em Pixels */}
@@ -206,6 +284,12 @@ function SettingsDialog({
           </Button>
         </div>
       </DialogContent>
+
+      <LogoutConfirmDialog
+        open={logoutConfirmOpen}
+        onOpenChange={setLogoutConfirmOpen}
+        onConfirm={handleLogout}
+      />
     </Dialog>
   )
 }

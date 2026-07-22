@@ -25,6 +25,7 @@ import {
 } from '@/components/ui/tooltip'
 import { classifyDropZone, resolveDrop } from '@/utils/drag-drop'
 import type { DragItem, DropZone } from '@/utils/drag-drop'
+import { authStore } from '@/stores/auth-store'
 import {
   isSidebarContentVisible,
   isSidebarShapeExpanded,
@@ -53,9 +54,14 @@ const DICEBEAR_AVATAR_URL =
   'https://api.dicebear.com/10.x/bottts-neutral/svg?eyesVariant=bulging,eva,hearts&mouthVariant=bite,diagram,smile01,smile02&textureVariant=circuits,dirty02,grunge02&seed=vz5jweyh'
 
 function DicebearAvatar({ className }: { className?: string }) {
+  const avatarUrl = useStore(
+    authStore,
+    (state) => state.session?.user.user_metadata.avatar_url as string | undefined,
+  )
+
   return (
     <img
-      src={DICEBEAR_AVATAR_URL}
+      src={avatarUrl ?? DICEBEAR_AVATAR_URL}
       alt="Avatar do usuário"
       className={cn(
         'size-8 shrink-0 rounded-full bg-surface-container-high border border-border/40 overflow-hidden object-cover select-none',

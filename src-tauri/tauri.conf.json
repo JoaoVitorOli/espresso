@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "Espresso",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "identifier": "com.joaovitoroli.espresso",
   "build": {
     "frontendDist": "../dist",
@@ -45,6 +45,19 @@
     ],
     "android": {
       "debugApplicationIdSuffix": ".debug"
+    }
+  },
+  "plugins": {
+    "deep-link": {
+      "desktop": {
+        "schemes": ["espresso"]
+      }
+    },
+    "updater": {
+      "endpoints": [
+        "https://github.com/JoaoVitorOli/espresso/releases/latest/download/latest.json"
+      ],
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDQzRTg0ODhGMjkxMkZFM0QKUldROS9oSXBqMGpvUThBOEVXVThVMk5COW5uY0dFVXYyZ1dVaTZiTkpYdTNjWmdMTjUrSzRpa1IK"
     }
   }
 }

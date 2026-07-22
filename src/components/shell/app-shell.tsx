@@ -6,6 +6,9 @@ import { TooltipProvider } from '@/components/ui/tooltip'
 import { settingsStore } from '@/stores/settings-store'
 import { isSidebarLayoutCollapsed, sidebarStore } from '@/stores/sidebar-store'
 import { useActivePageBreadcrumb } from '@/hooks/use-active-page-breadcrumb'
+import { useAppUpdater } from '@/hooks/use-app-updater'
+import { useAutoSync } from '@/hooks/use-auto-sync'
+import { useDeepLinkAuth } from '@/hooks/use-deep-link-auth'
 import { useDisableBrowserBehaviors } from '@/hooks/use-disable-browser-behaviors'
 import { useOperatingSystem } from '@/hooks/use-operating-system'
 import { cn } from '@/lib/utils'
@@ -16,6 +19,9 @@ import { TitleBar } from './title-bar'
 
 function AppShell({ children }: { children: ReactNode }) {
   useDisableBrowserBehaviors()
+  useDeepLinkAuth()
+  useAutoSync()
+  useAppUpdater()
   const layoutCollapsed = useStore(sidebarStore, (state) =>
     isSidebarLayoutCollapsed(state.phase),
   )
@@ -71,7 +77,7 @@ function AppShell({ children }: { children: ReactNode }) {
           )}
         >
           <div
-            className="mx-auto w-full transition-[max-width] duration-300"
+            className="mx-auto flex h-full w-full flex-col transition-[max-width] duration-300"
             style={{ maxWidth: contentMaxWidth }}
           >
             {children}

@@ -1,6 +1,6 @@
 [package]
 name = "app"
-version = "0.1.0"
+version = "1.0.0"
 description = "A Tauri App"
 authors = ["you"]
 license = ""
@@ -23,7 +23,7 @@ serde = { version = "1.0", features = ["derive"] }
 log = "0.4"
 tauri = { version = "2.11.3", features = ["protocol-asset"] }
 tauri-plugin-log = "2"
-tauri-plugin-single-instance = "2"
+tauri-plugin-single-instance = { version = "2", features = ["deep-link"] }
 tauri-plugin-shell = "2"
 rusqlite = { version = "0.31", features = ["bundled"] }
 uuid = { version = "1", features = ["v4"] }
@@ -31,4 +31,7 @@ chrono = "0.4"
 rusty-s3 = "0.7.0"
 dotenvy = "0.15.7"
 url = "2.5.8"
-reqwest = { version = "0.13.4", default-features = false, features = ["rustls", "stream"] }
+reqwest = { version = "0.13.4", default-features = false, features = ["rustls", "stream", "json"] }
+tauri-plugin-deep-link = "2.4.9"
+tauri-plugin-updater = "2"
+tauri-plugin-process = "2"

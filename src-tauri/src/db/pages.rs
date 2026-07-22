@@ -102,7 +102,8 @@ pub fn update_page(
         "UPDATE pages SET
             title = COALESCE(?2, title),
             content = COALESCE(?3, content),
-            updated_at = ?4
+            updated_at = ?4,
+            dirty = 1
          WHERE id = ?1",
         params![id, title, content, timestamp],
     )?;
@@ -128,7 +129,7 @@ fn list_page_ids_in_workspace(conn: &Connection, workspace_id: &str) -> rusqlite
 fn renumber_pages(conn: &Connection, ids: &[String], timestamp: &str) -> rusqlite::Result<()> {
     for (index, id) in ids.iter().enumerate() {
         conn.execute(
-            "UPDATE pages SET position = ?1, updated_at = ?2 WHERE id = ?3",
+            "UPDATE pages SET position = ?1, updated_at = ?2, dirty = 1 WHERE id = ?3",
             params![index as f64, timestamp, id],
         )?;
     }
@@ -156,7 +157,7 @@ pub fn move_page(
     new_siblings.insert(insert_at, id.to_string());
 
     conn.execute(
-        "UPDATE pages SET workspace_id = ?1 WHERE id = ?2",
+        "UPDATE pages SET workspace_id = ?1, dirty = 1 WHERE id = ?2",
         params![workspace_id, id],
     )?;
     renumber_pages(conn, &new_siblings, &timestamp)?;
@@ -177,7 +178,7 @@ pub fn set_page_icon(
 ) -> rusqlite::Result<Option<Page>> {
     let timestamp = now();
     let changed = conn.execute(
-        "UPDATE pages SET icon_emoji = ?2, icon_image_url = ?3, updated_at = ?4 WHERE id = ?1",
+        "UPDATE pages SET icon_emoji = ?2, icon_image_url = ?3, updated_at = ?4, dirty = 1 WHERE id = ?1",
         params![id, icon_emoji, icon_image_url, timestamp],
     )?;
 
@@ -196,7 +197,7 @@ pub fn set_page_banner(
 ) -> rusqlite::Result<Option<Page>> {
     let timestamp = now();
     let changed = conn.execute(
-        "UPDATE pages SET banner_url = ?2, banner_position_y = ?3, updated_at = ?4 WHERE id = ?1",
+        "UPDATE pages SET banner_url = ?2, banner_position_y = ?3, updated_at = ?4, dirty = 1 WHERE id = ?1",
         params![id, banner_url, banner_position_y, timestamp],
     )?;
 

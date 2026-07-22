@@ -73,14 +73,14 @@ Marco visual grande: já dá pra escrever e ver a UI do editor batendo com a ref
 
 > ⚠️ Requer projeto Supabase + OAuth do Google configurados pelo usuário antes de começar.
 
-- [ ] Trocar `identifier` do `tauri.conf.json` (hoje é o placeholder `com.tauri.dev`) por um valor real antes desta fase
-- [ ] Deep link `espresso://auth/callback` via `tauri-plugin-deep-link`; login opcional nas configurações
-- [ ] Motor de sync: dirty flag por página, push/pull, gatilhos (troca de página, fechar app, manual, a cada 10min online)
-- [ ] **TDD**: função pura `resolveConflict(local, remote) -> Decision` — o teste de maior valor do projeto inteiro (evita perda silenciosa de dado)
-- [ ] Cron do GitHub Actions pra manter o projeto Supabase free tier ativo
+- [x] Trocar `identifier` do `tauri.conf.json` (hoje é o placeholder `com.tauri.dev`) por um valor real antes desta fase
+- [x] Deep link `espresso://auth/callback` via `tauri-plugin-deep-link`; login opcional nas configurações
+- [x] Motor de sync: dirty flag por página, push/pull, gatilhos (troca de página, fechar app, manual, a cada 10min online) — `src-tauri/src/sync/engine.rs` + `src/hooks/use-auto-sync.ts`
+- [x] **TDD**: função pura `resolveConflict(local, remote) -> Decision` — o teste de maior valor do projeto inteiro (evita perda silenciosa de dado) — `src-tauri/src/sync/conflict.rs`
+- [x] Cron do GitHub Actions pra manter o projeto Supabase free tier ativo — `.github/workflows/supabase-keepalive.yml`
 
 ### Fase 10 — Auto-update
 
-- [ ] Gerar chaves de assinatura (`tauri signer generate`)
-- [ ] `tauri-plugin-updater` configurado; workflow do GitHub Actions (build/assinatura/release em tag)
-- [ ] Empacotamento AppImage no Linux (necessário pro auto-update funcionar lá)
+- [x] Gerar chaves de assinatura (`tauri signer generate`) — chave privada em `src-tauri/keys/` (gitignored), pública embutida em `tauri.conf.json`
+- [x] `tauri-plugin-updater` configurado; workflow do GitHub Actions (build/assinatura/release em tag) — `src/hooks/use-app-updater.ts` + `.github/workflows/release.yml`
+- [x] Empacotamento AppImage no Linux (necessário pro auto-update funcionar lá) — matriz do release agora builda Windows e Linux (`ubuntu-22.04`), `bundle.targets: "all"` já cobre AppImage

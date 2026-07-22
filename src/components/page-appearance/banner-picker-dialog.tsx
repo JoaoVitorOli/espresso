@@ -11,8 +11,8 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { pickAttachment } from '@/utils/attachments'
-import { searchOpenverseImages } from '@/utils/openverse'
-import type { OpenverseImage } from '@/utils/openverse'
+import { searchUnsplashImages } from '@/utils/unsplash'
+import type { UnsplashImage } from '@/utils/unsplash'
 import { cn } from '@/lib/utils'
 
 const DEFAULT_BANNER_POSITION_Y = 50
@@ -23,12 +23,12 @@ type BannerPickerDialogProps = {
   onSelect: (url: string) => void
 }
 
-type Tab = 'upload' | 'openverse' | 'link'
+type Tab = 'upload' | 'unsplash' | 'link'
 
 function BannerPickerDialog({ open, onOpenChange, onSelect }: BannerPickerDialogProps) {
-  const [tab, setTab] = useState<Tab>('openverse')
+  const [tab, setTab] = useState<Tab>('unsplash')
   const [query, setQuery] = useState('')
-  const [results, setResults] = useState<OpenverseImage[]>([])
+  const [results, setResults] = useState<UnsplashImage[]>([])
   const [searching, setSearching] = useState(false)
   const [searched, setSearched] = useState(false)
   const [linkValue, setLinkValue] = useState('')
@@ -48,7 +48,7 @@ function BannerPickerDialog({ open, onOpenChange, onSelect }: BannerPickerDialog
     e.preventDefault()
     setSearching(true)
     setSearched(true)
-    const images = await searchOpenverseImages(query)
+    const images = await searchUnsplashImages(query)
     setResults(images)
     setSearching(false)
   }
@@ -67,14 +67,14 @@ function BannerPickerDialog({ open, onOpenChange, onSelect }: BannerPickerDialog
             Adicionar capa
           </DialogTitle>
           <DialogDescription className="text-body-md text-muted-foreground">
-            Escolha uma imagem do computador, busque no Openverse ou cole um link.
+            Escolha uma imagem do computador, busque no Unsplash ou cole um link.
           </DialogDescription>
         </DialogHeader>
 
         <div className="flex items-center gap-1 rounded-full bg-surface-container-low p-1">
           {(
             [
-              { id: 'openverse', label: 'Openverse' },
+              { id: 'unsplash', label: 'Unsplash' },
               { id: 'upload', label: 'Upload' },
               { id: 'link', label: 'Link' },
             ] as const
@@ -107,7 +107,7 @@ function BannerPickerDialog({ open, onOpenChange, onSelect }: BannerPickerDialog
           </Button>
         )}
 
-        {tab === 'openverse' && (
+        {tab === 'unsplash' && (
           <div className="flex flex-col gap-3">
             <form onSubmit={handleSearch} className="flex gap-2">
               <Input

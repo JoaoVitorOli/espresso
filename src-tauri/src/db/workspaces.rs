@@ -80,7 +80,7 @@ pub fn update_workspace(
 
     let timestamp = now();
     let changed = conn.execute(
-        "UPDATE workspaces SET title = COALESCE(?2, title), updated_at = ?3 WHERE id = ?1",
+        "UPDATE workspaces SET title = COALESCE(?2, title), updated_at = ?3, dirty = 1 WHERE id = ?1",
         params![id, title, timestamp],
     )?;
 
@@ -117,7 +117,7 @@ pub fn move_workspace(conn: &Connection, id: &str, index: i64) -> rusqlite::Resu
     let timestamp = now();
     for (position, workspace_id) in ids.iter().enumerate() {
         conn.execute(
-            "UPDATE workspaces SET position = ?1, updated_at = ?2 WHERE id = ?3",
+            "UPDATE workspaces SET position = ?1, updated_at = ?2, dirty = 1 WHERE id = ?3",
             params![position as f64, timestamp, workspace_id],
         )?;
     }

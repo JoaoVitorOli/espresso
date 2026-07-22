@@ -5,6 +5,7 @@ use crate::r2::{
     cleanup_unused_objects, load_r2_config_from_env, object_key, public_url, upload_object,
     CleanupReport,
 };
+use crate::unsplash::{load_unsplash_config_from_env, search_photos, UnsplashImage};
 use tauri::ipc::{InvokeBody, Request};
 use tauri::State;
 
@@ -60,4 +61,10 @@ pub async fn cleanup_unused_attachments(state: State<'_, AppState>) -> Result<Cl
     let config = load_r2_config_from_env()?;
     let refs: Vec<&str> = referenced_texts.iter().map(String::as_str).collect();
     cleanup_unused_objects(&config, &refs).await
+}
+
+#[tauri::command]
+pub async fn search_unsplash_images(query: String) -> Result<Vec<UnsplashImage>, String> {
+    let config = load_unsplash_config_from_env()?;
+    search_photos(&config, &query).await
 }
