@@ -1,4 +1,6 @@
+pub mod blocks;
 pub mod pages;
+pub mod search;
 pub mod workspaces;
 
 use rusqlite::Connection;
@@ -13,6 +15,7 @@ const MIGRATIONS: &[(&str, &str)] = &[
     ("0001_init", include_str!("../../migrations/0001_init.sql")),
     ("0002_page_icon", include_str!("../../migrations/0002_page_icon.sql")),
     ("0003_page_banner", include_str!("../../migrations/0003_page_banner.sql")),
+    ("0004_blocks_fts", include_str!("../../migrations/0004_blocks_fts.sql")),
 ];
 
 fn run_migrations(conn: &Connection) -> rusqlite::Result<()> {

@@ -1,3 +1,4 @@
+use crate::db::blocks::{self, Backlink, BlockInput, LinkInput};
 use crate::db::pages::{self, Page};
 use crate::db::AppState;
 use tauri::State;
@@ -35,6 +36,23 @@ pub fn update_page(
 pub fn delete_page(state: State<AppState>, id: String) -> Result<bool, String> {
     let conn = state.db.lock().map_err(|e| e.to_string())?;
     pages::delete_page(&conn, &id).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn sync_page_blocks(
+    state: State<AppState>,
+    page_id: String,
+    blocks: Vec<BlockInput>,
+    links: Vec<LinkInput>,
+) -> Result<(), String> {
+    let conn = state.db.lock().map_err(|e| e.to_string())?;
+    blocks::sync_page_blocks(&conn, &page_id, &blocks, &links).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn list_backlinks(state: State<AppState>, page_id: String) -> Result<Vec<Backlink>, String> {
+    let conn = state.db.lock().map_err(|e| e.to_string())?;
+    blocks::list_backlinks(&conn, &page_id).map_err(|e| e.to_string())
 }
 
 #[tauri::command]

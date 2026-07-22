@@ -1,12 +1,13 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
-import { useStore } from '@tanstack/react-store'
 import { FileTextIcon, SearchIcon } from 'lucide-react'
 
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
-import { searchPages } from '@/utils/document-search'
 import { cn } from '@/lib/utils'
-import { workspaceStore } from '@/stores/workspace-store'
+import { searchPages } from '@/stores/workspace-store'
+import type { PageSearchResult } from '@/stores/workspace-store'
+
+const SEARCH_DEBOUNCE_MS = 150
 
 function SearchDialog({
   open,
@@ -16,25 +17,43 @@ function SearchDialog({
   open: boolean
 }) {
   const navigate = useNavigate()
-  const pages = useStore(workspaceStore, (state) => state.pages)
   const [query, setQuery] = useState('')
+  const [results, setResults] = useState<PageSearchResult[]>([])
   const [activeIndex, setActiveIndex] = useState(0)
   const inputRef = useRef<HTMLInputElement>(null)
   const itemRefs = useRef<Map<number, HTMLButtonElement>>(new Map())
   const keyboardNavRef = useRef(false)
   const lastPointerPosRef = useRef<{ x: number; y: number } | null>(null)
 
-  const results = useMemo(() => searchPages(pages, query), [pages, query])
   const clampedIndex = Math.min(activeIndex, Math.max(results.length - 1, 0))
 
   useEffect(() => {
     if (!open) return
     setQuery('')
+    setResults([])
     setActiveIndex(0)
   }, [open])
 
   useEffect(() => {
     setActiveIndex(0)
+
+    const trimmed = query.trim()
+    if (trimmed === '') {
+      setResults([])
+      return
+    }
+
+    let cancelled = false
+    const timeoutId = setTimeout(() => {
+      void searchPages(trimmed).then((found) => {
+        if (!cancelled) setResults(found)
+      })
+    }, SEARCH_DEBOUNCE_MS)
+
+    return () => {
+      cancelled = true
+      clearTimeout(timeoutId)
+    }
   }, [query])
 
   useEffect(() => {

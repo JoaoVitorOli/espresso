@@ -3,6 +3,7 @@ import type { Value } from 'platejs'
 import { KEYS } from 'platejs'
 import { Plate, PlateContent, usePlateEditor } from 'platejs/react'
 
+import { extractLinks, projectBlocks } from '@/utils/block-projection'
 import { parseEditorValue } from '@/utils/editor-content'
 import { savePageContent } from '@/stores/workspace-store'
 
@@ -11,25 +12,32 @@ import { FloatingToolbar } from './floating-toolbar'
 
 const AUTOSAVE_DEBOUNCE_MS = 800
 
+function saveValue(pageId: string, value: Value) {
+  const content = JSON.stringify(value)
+  const blocks = projectBlocks(value, pageId)
+  const links = extractLinks(value, pageId)
+  void savePageContent(pageId, content, blocks, links)
+}
+
 function useAutosave(pageId: string) {
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const pendingRef = useRef<string | null>(null)
+  const pendingRef = useRef<Value | null>(null)
 
   useEffect(() => {
     return () => {
       if (timeoutRef.current) clearTimeout(timeoutRef.current)
       if (pendingRef.current !== null) {
-        void savePageContent(pageId, pendingRef.current)
+        saveValue(pageId, pendingRef.current)
       }
     }
   }, [pageId])
 
   return (value: Value) => {
-    pendingRef.current = JSON.stringify(value)
+    pendingRef.current = value
     if (timeoutRef.current) clearTimeout(timeoutRef.current)
     timeoutRef.current = setTimeout(() => {
       if (pendingRef.current !== null) {
-        void savePageContent(pageId, pendingRef.current)
+        saveValue(pageId, pendingRef.current)
         pendingRef.current = null
       }
     }, AUTOSAVE_DEBOUNCE_MS)

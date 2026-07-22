@@ -1,6 +1,7 @@
 import { Store } from '@tanstack/react-store'
 import { invoke } from '@tauri-apps/api/core'
 
+import type { BlockRow, LinkRow } from '@/utils/block-projection'
 import type { PageRow, WorkspaceRow } from '@/utils/workspace-tree'
 
 export type Workspace = WorkspaceRow & {
@@ -83,8 +84,16 @@ export async function moveWorkspace(id: string, index: number) {
   await loadWorkspaceTree()
 }
 
-export async function savePageContent(id: string, content: string) {
-  await invoke('update_page', { id, title: null, content })
+export async function savePageContent(
+  id: string,
+  content: string,
+  blocks: BlockRow[],
+  links: LinkRow[],
+) {
+  await Promise.all([
+    invoke('update_page', { id, title: null, content }),
+    invoke('sync_page_blocks', { pageId: id, blocks, links }),
+  ])
   workspaceStore.setState((state) => ({
     ...state,
     pages: state.pages.map((page) =>
@@ -147,4 +156,25 @@ export async function deleteWorkspace(id: string) {
 export async function deletePage(id: string) {
   await invoke('delete_page', { id })
   await loadWorkspaceTree()
+}
+
+export type PageSearchResult = {
+  pageId: string
+  title: string
+  titleMatch: boolean
+  snippet: string | null
+}
+
+export async function searchPages(query: string): Promise<PageSearchResult[]> {
+  return invoke<PageSearchResult[]>('search_pages', { query })
+}
+
+export type Backlink = {
+  sourcePageId: string
+  sourcePageTitle: string
+  blockText: string
+}
+
+export async function listBacklinks(pageId: string): Promise<Backlink[]> {
+  return invoke<Backlink[]>('list_backlinks', { pageId })
 }

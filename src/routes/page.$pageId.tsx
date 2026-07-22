@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { useStore } from '@tanstack/react-store'
 
+import { BacklinksPanel } from '@/components/editor/backlinks-panel'
 import { PageEditor } from '@/components/editor/page-editor'
 import { PageIconPicker } from '@/components/page-appearance/page-icon-picker'
 import { AddBannerButton, PageBanner } from '@/components/page-appearance/page-banner'
@@ -57,6 +58,7 @@ function PageRoute() {
         </div>
       </div>
       <PageEditor key={page.id} pageId={page.id} content={page.content} />
+      <BacklinksPanel key={page.id} pageId={page.id} />
     </div>
   )
 }

@@ -47,16 +47,16 @@ Marco visual: janela do app já parecendo a referência, mesmo sem dado real.
 - [x] Autosave com debounce → comando Tauri persiste o JSON da página
 - [x] Anexos locais (upload via comando Tauri, arquivo salvo no app data dir)
 - [x] Extra (fora do escopo original da fase): ícone de página (emoji/imagem) e banner (Openverse + reposicionamento), ver commit `feat(pages): add page icon and banner customization`
-- [ ] **Pendente**: função pura `projectBlocks(doc) -> BlockRow[]` (projeção do JSON pra tabela `blocks`) — hoje o conteúdo é persistido como JSON bruto na página, sem projeção para a tabela `blocks`; só precisa ser feita se/quando a Fase 6 exigir granularidade por bloco (FTS5, backlinks por bloco)
+- [x] **TDD**: função pura `projectBlocks(doc) -> BlockRow[]` (projeção do JSON pra tabela `blocks`) — `src/utils/block-projection.ts`
 
 Marco visual grande: já dá pra escrever e ver a UI do editor batendo com a referência (Plate + shadcn + Motion). Atingido.
 
-### Fase 6 — Busca e backlinks (em andamento)
+### Fase 6 — Busca e backlinks (concluído)
 
-- [x] Command palette (Cmd+K): busca por título/conteúdo (substring, em memória) e navegação — `src/components/shell/search-dialog.tsx` + `src/lib/document-search.ts`
-- [ ] Tabela virtual FTS5 + sincronização com a projeção de blocos (busca atual não usa FTS5 nem índice persistido)
-- [ ] **TDD**: função pura `extractLinks(doc) -> Link[]` testada antes de implementada
-- [ ] Painel de backlinks na página
+- [x] **TDD**: funções puras `projectBlocks(doc) -> BlockRow[]` e `extractLinks(doc) -> Link[]` — `src/utils/block-projection.ts`
+- [x] Tabela virtual FTS5 (`blocks_fts`) + sincronização com a projeção de blocos a cada autosave — `src-tauri/src/db/blocks.rs` (`sync_page_blocks`, TDD)
+- [x] Command palette (Cmd+K): busca por título (SQL `LIKE`) e conteúdo (FTS5, multi-token) via comando `search_pages` — `src-tauri/src/db/search.rs` (TDD) + `src/components/shell/search-dialog.tsx`
+- [x] Painel de backlinks na página — comando `list_backlinks` (TDD) + `src/components/editor/backlinks-panel.tsx`
 
 ### Fase 7 — Tags
 
