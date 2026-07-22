@@ -6,7 +6,7 @@ import type { PlateElementProps } from 'platejs/react'
 import { PlateElement, useSelected } from 'platejs/react'
 
 import { cn } from '@/lib/utils'
-import { workspaceStore } from '@/lib/workspace-store'
+import { workspaceStore } from '@/stores/workspace-store'
 
 type TPageLinkElement = TElement & { pageId: string }
 

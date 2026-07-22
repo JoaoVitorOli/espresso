@@ -1,12 +1,13 @@
 import { PauseIcon, PlayIcon, Volume2Icon, VolumeXIcon } from 'lucide-react'
 
-import { formatTime } from '@/lib/format-time'
+import { formatTime } from '@/utils/format-time'
 import { cn } from '@/lib/utils'
+
+import { useAudioWaveform } from '@/hooks/use-audio-waveform'
+import { useMediaElementState } from '@/hooks/use-media-element-state'
 
 import { AudioWaveform } from './audio-waveform'
 import { PlaybackRateMenu } from './playback-rate-menu'
-import { useAudioWaveform } from './use-audio-waveform'
-import { useMediaElementState } from './use-media-element-state'
 
 const WAVEFORM_BAR_COUNT = 44
 

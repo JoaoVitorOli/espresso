@@ -1,7 +1,7 @@
 import { Store } from '@tanstack/react-store'
 import { invoke } from '@tauri-apps/api/core'
 
-import type { PageRow, WorkspaceRow } from './workspace-tree'
+import type { PageRow, WorkspaceRow } from '@/utils/workspace-tree'
 
 export type Workspace = WorkspaceRow & {
   created_at: string

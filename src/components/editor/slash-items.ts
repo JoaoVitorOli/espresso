@@ -23,8 +23,8 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 
-import { pickAttachment } from '@/lib/attachments'
-import type { AttachmentKind } from '@/lib/attachments'
+import { pickAttachment } from '@/utils/attachments'
+import type { AttachmentKind } from '@/utils/attachments'
 
 type SlashItem = {
   icon: React.ComponentType<{ className?: string }>

@@ -10,9 +10,9 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
-import { pickAttachment } from '@/lib/attachments'
-import { searchOpenverseImages } from '@/lib/openverse'
-import type { OpenverseImage } from '@/lib/openverse'
+import { pickAttachment } from '@/utils/attachments'
+import { searchOpenverseImages } from '@/utils/openverse'
+import type { OpenverseImage } from '@/utils/openverse'
 import { cn } from '@/lib/utils'
 
 const DEFAULT_BANNER_POSITION_Y = 50

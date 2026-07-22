@@ -4,9 +4,9 @@ import { useStore } from '@tanstack/react-store'
 import { FileTextIcon, SearchIcon } from 'lucide-react'
 
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
-import { searchPages } from '@/lib/document-search'
+import { searchPages } from '@/utils/document-search'
 import { cn } from '@/lib/utils'
-import { workspaceStore } from '@/lib/workspace-store'
+import { workspaceStore } from '@/stores/workspace-store'
 
 function SearchDialog({
   open,

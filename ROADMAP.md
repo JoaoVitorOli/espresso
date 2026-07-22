@@ -41,19 +41,21 @@ Marco visual: janela do app já parecendo a referência, mesmo sem dado real.
 - [x] Botão "Criar Workspace"; botão "+" por workspace pra criar página dentro dele; rota `/page/$pageId`; breadcrumb `[workspace, page]`
 - [x] **TDD**: funções puras `buildWorkspaceTree`, `resolveDrop`/`classifyDropZone` testadas antes de implementadas
 
-### Fase 5 — Editor (Plate.js)
+### Fase 5 — Editor (Plate.js) (concluído)
 
-- [ ] Setup Plate.js headless + blocos básicos (parágrafo, heading, lista, todo, imagem local)
-- [ ] Autosave com debounce → comando Tauri persiste o JSON da página
-- [ ] **TDD**: função pura `projectBlocks(doc) -> BlockRow[]` (projeção do JSON pra tabela `blocks`) testada antes de implementada
+- [x] Setup Plate.js headless + blocos básicos (parágrafo, heading, lista, todo, imagem local) e blocos avançados (code block com título, mídia — imagem/áudio com waveform/vídeo)
+- [x] Autosave com debounce → comando Tauri persiste o JSON da página
+- [x] Anexos locais (upload via comando Tauri, arquivo salvo no app data dir)
+- [x] Extra (fora do escopo original da fase): ícone de página (emoji/imagem) e banner (Openverse + reposicionamento), ver commit `feat(pages): add page icon and banner customization`
+- [ ] **Pendente**: função pura `projectBlocks(doc) -> BlockRow[]` (projeção do JSON pra tabela `blocks`) — hoje o conteúdo é persistido como JSON bruto na página, sem projeção para a tabela `blocks`; só precisa ser feita se/quando a Fase 6 exigir granularidade por bloco (FTS5, backlinks por bloco)
 
-Marco visual grande: já dá pra escrever e ver a UI do editor batendo com a referência (Plate + shadcn + Motion).
+Marco visual grande: já dá pra escrever e ver a UI do editor batendo com a referência (Plate + shadcn + Motion). Atingido.
 
-### Fase 6 — Busca e backlinks
+### Fase 6 — Busca e backlinks (em andamento)
 
-- [ ] Tabela virtual FTS5 + sincronização com a projeção de blocos
+- [x] Command palette (Cmd+K): busca por título/conteúdo (substring, em memória) e navegação — `src/components/shell/search-dialog.tsx` + `src/lib/document-search.ts`
+- [ ] Tabela virtual FTS5 + sincronização com a projeção de blocos (busca atual não usa FTS5 nem índice persistido)
 - [ ] **TDD**: função pura `extractLinks(doc) -> Link[]` testada antes de implementada
-- [ ] Command palette (Cmd+K): busca, criar página, navegar
 - [ ] Painel de backlinks na página
 
 ### Fase 7 — Tags

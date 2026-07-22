@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { ImageIcon } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
-import { clampBannerPositionY, positionYFromDrag } from '@/lib/banner-position'
+import { clampBannerPositionY, positionYFromDrag } from '@/utils/banner-position'
 import { cn } from '@/lib/utils'
-import { setPageBanner } from '@/lib/workspace-store'
+import { setPageBanner } from '@/stores/workspace-store'
 
 import { BannerPickerDialog, DEFAULT_BANNER_POSITION_Y } from './banner-picker-dialog'
 

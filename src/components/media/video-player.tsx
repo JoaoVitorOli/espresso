@@ -11,12 +11,12 @@ import {
 import { useEffect, useRef, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
-import { formatTime } from '@/lib/format-time'
+import { useMediaElementState } from '@/hooks/use-media-element-state'
+import { formatTime } from '@/utils/format-time'
 import { cn } from '@/lib/utils'
 
 import { MediaRangeSlider } from './media-range-slider'
 import { PlaybackRateMenu } from './playback-rate-menu'
-import { useMediaElementState } from './use-media-element-state'
 
 const CONTROLS_IDLE_DELAY = 2200
 

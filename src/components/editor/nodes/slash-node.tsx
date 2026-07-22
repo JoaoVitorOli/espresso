@@ -10,7 +10,7 @@ import type { PlateElementProps } from 'platejs/react'
 import { PlateElement, useEditorRef } from 'platejs/react'
 
 import { cn } from '@/lib/utils'
-import { workspaceStore } from '@/lib/workspace-store'
+import { workspaceStore } from '@/stores/workspace-store'
 
 import { SLASH_GROUPS } from '../slash-items'
 import type { SlashItem } from '../slash-items'

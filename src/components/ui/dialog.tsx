@@ -3,7 +3,7 @@ import * as DialogPrimitive from '@radix-ui/react-dialog'
 import { XIcon } from 'lucide-react'
 
 import { cn } from '@/lib/utils'
-import { useOperatingSystem } from '#/lib/use-operating-system'
+import { useOperatingSystem } from '@/hooks/use-operating-system'
 
 function Dialog({
   ...props

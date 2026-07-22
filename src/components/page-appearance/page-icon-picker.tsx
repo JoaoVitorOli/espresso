@@ -8,9 +8,9 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover'
-import { pickAttachment } from '@/lib/attachments'
+import { pickAttachment } from '@/utils/attachments'
 import { cn } from '@/lib/utils'
-import { setPageIcon } from '@/lib/workspace-store'
+import { setPageIcon } from '@/stores/workspace-store'
 
 type PageIconPickerProps = {
   pageId: string

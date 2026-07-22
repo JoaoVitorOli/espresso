@@ -14,8 +14,8 @@ import {
   setContentWidthPreset,
   setContentWidthStep,
   settingsStore,
-} from '@/lib/settings-store'
-import type { ContentWidthPresetId } from '@/lib/settings-store'
+} from '@/stores/settings-store'
+import type { ContentWidthPresetId } from '@/stores/settings-store'
 import { cn } from '@/lib/utils'
 
 const MAX_STEP = CONTENT_WIDTH_PRESETS.length - 1

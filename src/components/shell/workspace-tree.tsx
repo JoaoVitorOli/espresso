@@ -19,14 +19,14 @@ import {
   ContextMenuTrigger,
 } from '@/components/ui/context-menu'
 import { cn } from '@/lib/utils'
-import type { DropZone } from '@/lib/drag-drop'
-import type { PageRow, WorkspaceTreeNode } from '@/lib/workspace-tree'
+import type { DropZone } from '@/utils/drag-drop'
+import type { PageRow, WorkspaceTreeNode } from '@/utils/workspace-tree'
 import {
   deletePage,
   deleteWorkspace,
   renamePage,
   renameWorkspace,
-} from '@/lib/workspace-store'
+} from '@/stores/workspace-store'
 
 import { DeleteConfirmDialog } from './delete-confirm-dialog'
 import { RenameDialog } from './rename-dialog'

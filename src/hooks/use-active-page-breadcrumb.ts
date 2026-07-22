@@ -1,7 +1,7 @@
 import { useParams } from '@tanstack/react-router'
 import { useStore } from '@tanstack/react-store'
 
-import { workspaceStore } from './workspace-store'
+import { workspaceStore } from '@/stores/workspace-store'
 
 export function useActivePageBreadcrumb() {
   const { pageId } = useParams({ strict: false })

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-import { decodeAudioPeaks } from '@/lib/audio-waveform'
+import { decodeAudioPeaks } from '@/utils/audio-waveform'
 
 const peaksCache = new Map<string, Promise<number[]>>()
 

@@ -23,17 +23,17 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip'
-import { classifyDropZone, resolveDrop } from '@/lib/drag-drop'
-import type { DragItem, DropZone } from '@/lib/drag-drop'
+import { classifyDropZone, resolveDrop } from '@/utils/drag-drop'
+import type { DragItem, DropZone } from '@/utils/drag-drop'
 import {
   isSidebarContentVisible,
   isSidebarShapeExpanded,
   sidebarStore,
   toggleSidebar,
-} from '@/lib/sidebar-store'
+} from '@/stores/sidebar-store'
 import { cn } from '@/lib/utils'
-import { useOperatingSystem } from '@/lib/use-operating-system'
-import { buildWorkspaceTree } from '@/lib/workspace-tree'
+import { useOperatingSystem } from '@/hooks/use-operating-system'
+import { buildWorkspaceTree } from '@/utils/workspace-tree'
 import {
   createPage,
   createWorkspace,
@@ -41,7 +41,7 @@ import {
   movePage,
   moveWorkspace,
   workspaceStore,
-} from '@/lib/workspace-store'
+} from '@/stores/workspace-store'
 
 import { SearchDialog } from './search-dialog'
 import { SettingsDialog } from './settings-dialog'

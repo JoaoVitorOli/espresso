@@ -5,7 +5,7 @@ import { useStore } from '@tanstack/react-store'
 import { PageEditor } from '@/components/editor/page-editor'
 import { PageIconPicker } from '@/components/page-appearance/page-icon-picker'
 import { AddBannerButton, PageBanner } from '@/components/page-appearance/page-banner'
-import { workspaceStore } from '@/lib/workspace-store'
+import { workspaceStore } from '@/stores/workspace-store'
 
 export const Route = createFileRoute('/page/$pageId')({ component: PageRoute })
 

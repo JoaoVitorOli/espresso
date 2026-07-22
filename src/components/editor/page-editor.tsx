@@ -3,8 +3,8 @@ import type { Value } from 'platejs'
 import { KEYS } from 'platejs'
 import { Plate, PlateContent, usePlateEditor } from 'platejs/react'
 
-import { parseEditorValue } from '@/lib/editor-content'
-import { savePageContent } from '@/lib/workspace-store'
+import { parseEditorValue } from '@/utils/editor-content'
+import { savePageContent } from '@/stores/workspace-store'
 
 import { editorKit } from './editor-kit'
 import { FloatingToolbar } from './floating-toolbar'

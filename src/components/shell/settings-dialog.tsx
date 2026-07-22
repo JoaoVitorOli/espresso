@@ -14,7 +14,7 @@ import {
   CONTENT_WIDTH_PRESETS,
   setContentWidthPreset,
   settingsStore,
-} from '@/lib/settings-store'
+} from '@/stores/settings-store'
 import { cn } from '@/lib/utils'
 
 function GoogleIcon({ className }: { className?: string }) {
