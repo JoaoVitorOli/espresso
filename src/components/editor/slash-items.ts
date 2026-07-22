@@ -39,14 +39,21 @@ type SlashGroup = {
 }
 
 function insertVoidBlock(editor: PlateEditor, node: TElement) {
-  editor.tf.insertNodes(node, {
-    nextBlock: true,
-    removeEmpty: true,
-    select: true,
-  })
+  const { selection } = editor
+  const topLevelIndex = selection
+    ? (editor.api.end(selection)?.path[0] ?? editor.children.length - 1)
+    : editor.children.length - 1
+  const topLevelNode = editor.api.node<TElement>([topLevelIndex])?.[0]
+  const indent = topLevelNode?.indent
+
+  const insertAt = [topLevelIndex + 1]
   editor.tf.insertNodes(
-    { type: KEYS.p, children: [{ text: '' }] },
-    { nextBlock: true, select: true },
+    { ...node, ...(indent ? { indent } : {}) },
+    { at: insertAt, select: true },
+  )
+  editor.tf.insertNodes(
+    { type: KEYS.p, children: [{ text: '' }], ...(indent ? { indent } : {}) },
+    { at: [insertAt[0] + 1], select: true },
   )
 }
 
