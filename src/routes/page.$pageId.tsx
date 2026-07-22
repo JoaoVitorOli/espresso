@@ -30,7 +30,7 @@ function PageRoute() {
   }
 
   return (
-    <div className="flex h-full flex-col gap-6 pt-9">
+    <div key={page.id} className="flex h-full flex-col gap-6 pt-9">
       <div className="flex flex-col gap-3">
         {page.banner_url && (
           <PageBanner
