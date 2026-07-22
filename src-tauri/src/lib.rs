@@ -22,6 +22,7 @@ pub fn run() {
   }
 
   builder
+    .plugin(tauri_plugin_shell::init())
     .setup(|app| {
       if cfg!(debug_assertions) {
         app.handle().plugin(
@@ -44,6 +45,8 @@ pub fn run() {
       commands::pages::get_page,
       commands::pages::list_pages,
       commands::pages::update_page,
+      commands::pages::set_page_icon,
+      commands::pages::set_page_banner,
       commands::pages::delete_page,
       commands::pages::move_page,
       commands::workspaces::create_workspace,

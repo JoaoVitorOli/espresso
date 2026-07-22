@@ -8,7 +8,15 @@ function workspace(overrides: Partial<WorkspaceRow> & Pick<WorkspaceRow, 'id'>):
 }
 
 function page(overrides: Partial<PageRow> & Pick<PageRow, 'id' | 'workspace_id'>): PageRow {
-  return { title: 'Untitled', position: 0, ...overrides }
+  return {
+    title: 'Untitled',
+    position: 0,
+    icon_emoji: null,
+    icon_image_url: null,
+    banner_url: null,
+    banner_position_y: null,
+    ...overrides,
+  }
 }
 
 describe('classifyDropZone', () => {

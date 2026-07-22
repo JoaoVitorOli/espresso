@@ -8,11 +8,15 @@ pub struct Page {
     pub title: String,
     pub content: String,
     pub position: f64,
+    pub icon_emoji: Option<String>,
+    pub icon_image_url: Option<String>,
+    pub banner_url: Option<String>,
+    pub banner_position_y: Option<f64>,
     pub created_at: String,
     pub updated_at: String,
 }
 
-const SELECT_COLUMNS: &str = "id, workspace_id, title, content, position, created_at, updated_at";
+const SELECT_COLUMNS: &str = "id, workspace_id, title, content, position, icon_emoji, icon_image_url, banner_url, banner_position_y, created_at, updated_at";
 
 fn row_to_page(row: &Row) -> rusqlite::Result<Page> {
     Ok(Page {
@@ -21,8 +25,12 @@ fn row_to_page(row: &Row) -> rusqlite::Result<Page> {
         title: row.get(2)?,
         content: row.get(3)?,
         position: row.get(4)?,
-        created_at: row.get(5)?,
-        updated_at: row.get(6)?,
+        icon_emoji: row.get(5)?,
+        icon_image_url: row.get(6)?,
+        banner_url: row.get(7)?,
+        banner_position_y: row.get(8)?,
+        created_at: row.get(9)?,
+        updated_at: row.get(10)?,
     })
 }
 
@@ -55,6 +63,10 @@ pub fn create_page(conn: &Connection, workspace_id: &str, title: &str) -> rusqli
         title: title.to_string(),
         content: "{}".to_string(),
         position,
+        icon_emoji: None,
+        icon_image_url: None,
+        banner_url: None,
+        banner_position_y: None,
         created_at: timestamp.clone(),
         updated_at: timestamp,
     })
@@ -152,6 +164,44 @@ pub fn move_page(
     if old_workspace_id != workspace_id {
         let old_siblings = list_page_ids_in_workspace(conn, &old_workspace_id)?;
         renumber_pages(conn, &old_siblings, &timestamp)?;
+    }
+
+    get_page(conn, id)
+}
+
+pub fn set_page_icon(
+    conn: &Connection,
+    id: &str,
+    icon_emoji: Option<&str>,
+    icon_image_url: Option<&str>,
+) -> rusqlite::Result<Option<Page>> {
+    let timestamp = now();
+    let changed = conn.execute(
+        "UPDATE pages SET icon_emoji = ?2, icon_image_url = ?3, updated_at = ?4 WHERE id = ?1",
+        params![id, icon_emoji, icon_image_url, timestamp],
+    )?;
+
+    if changed == 0 {
+        return Ok(None);
+    }
+
+    get_page(conn, id)
+}
+
+pub fn set_page_banner(
+    conn: &Connection,
+    id: &str,
+    banner_url: Option<&str>,
+    banner_position_y: Option<f64>,
+) -> rusqlite::Result<Option<Page>> {
+    let timestamp = now();
+    let changed = conn.execute(
+        "UPDATE pages SET banner_url = ?2, banner_position_y = ?3, updated_at = ?4 WHERE id = ?1",
+        params![id, banner_url, banner_position_y, timestamp],
+    )?;
+
+    if changed == 0 {
+        return Ok(None);
     }
 
     get_page(conn, id)
@@ -347,6 +397,128 @@ mod tests {
         let workspace = create_workspace(&conn, "Workspace").unwrap();
 
         let result = move_page(&conn, "missing", &workspace.id, 0).unwrap();
+
+        assert_eq!(result, None);
+    }
+
+    #[test]
+    fn create_page_has_no_icon_by_default() {
+        let conn = open_test_connection().unwrap();
+        let workspace = create_workspace(&conn, "Workspace").unwrap();
+
+        let page = create_page(&conn, &workspace.id, "Página").unwrap();
+
+        assert_eq!(page.icon_emoji, None);
+        assert_eq!(page.icon_image_url, None);
+    }
+
+    #[test]
+    fn set_page_icon_sets_emoji() {
+        let conn = open_test_connection().unwrap();
+        let workspace = create_workspace(&conn, "Workspace").unwrap();
+        let page = create_page(&conn, &workspace.id, "Página").unwrap();
+
+        let updated = set_page_icon(&conn, &page.id, Some("☕"), None).unwrap().unwrap();
+
+        assert_eq!(updated.icon_emoji, Some("☕".to_string()));
+        assert_eq!(updated.icon_image_url, None);
+    }
+
+    #[test]
+    fn set_page_icon_switching_to_image_clears_emoji() {
+        let conn = open_test_connection().unwrap();
+        let workspace = create_workspace(&conn, "Workspace").unwrap();
+        let page = create_page(&conn, &workspace.id, "Página").unwrap();
+        set_page_icon(&conn, &page.id, Some("☕"), None).unwrap();
+
+        let updated = set_page_icon(&conn, &page.id, None, Some("/path/icon.png"))
+            .unwrap()
+            .unwrap();
+
+        assert_eq!(updated.icon_emoji, None);
+        assert_eq!(updated.icon_image_url, Some("/path/icon.png".to_string()));
+    }
+
+    #[test]
+    fn set_page_icon_with_both_none_clears_icon() {
+        let conn = open_test_connection().unwrap();
+        let workspace = create_workspace(&conn, "Workspace").unwrap();
+        let page = create_page(&conn, &workspace.id, "Página").unwrap();
+        set_page_icon(&conn, &page.id, Some("☕"), None).unwrap();
+
+        let updated = set_page_icon(&conn, &page.id, None, None).unwrap().unwrap();
+
+        assert_eq!(updated.icon_emoji, None);
+        assert_eq!(updated.icon_image_url, None);
+    }
+
+    #[test]
+    fn set_page_icon_returns_none_for_unknown_id() {
+        let conn = open_test_connection().unwrap();
+
+        let result = set_page_icon(&conn, "missing", Some("☕"), None).unwrap();
+
+        assert_eq!(result, None);
+    }
+
+    #[test]
+    fn create_page_has_no_banner_by_default() {
+        let conn = open_test_connection().unwrap();
+        let workspace = create_workspace(&conn, "Workspace").unwrap();
+
+        let page = create_page(&conn, &workspace.id, "Página").unwrap();
+
+        assert_eq!(page.banner_url, None);
+        assert_eq!(page.banner_position_y, None);
+    }
+
+    #[test]
+    fn set_page_banner_sets_url_and_position() {
+        let conn = open_test_connection().unwrap();
+        let workspace = create_workspace(&conn, "Workspace").unwrap();
+        let page = create_page(&conn, &workspace.id, "Página").unwrap();
+
+        let updated = set_page_banner(&conn, &page.id, Some("https://example.com/a.jpg"), Some(50.0))
+            .unwrap()
+            .unwrap();
+
+        assert_eq!(updated.banner_url, Some("https://example.com/a.jpg".to_string()));
+        assert_eq!(updated.banner_position_y, Some(50.0));
+    }
+
+    #[test]
+    fn set_page_banner_repositions_without_changing_url() {
+        let conn = open_test_connection().unwrap();
+        let workspace = create_workspace(&conn, "Workspace").unwrap();
+        let page = create_page(&conn, &workspace.id, "Página").unwrap();
+        set_page_banner(&conn, &page.id, Some("https://example.com/a.jpg"), Some(50.0)).unwrap();
+
+        let updated = set_page_banner(&conn, &page.id, Some("https://example.com/a.jpg"), Some(80.0))
+            .unwrap()
+            .unwrap();
+
+        assert_eq!(updated.banner_url, Some("https://example.com/a.jpg".to_string()));
+        assert_eq!(updated.banner_position_y, Some(80.0));
+    }
+
+    #[test]
+    fn set_page_banner_with_both_none_clears_banner() {
+        let conn = open_test_connection().unwrap();
+        let workspace = create_workspace(&conn, "Workspace").unwrap();
+        let page = create_page(&conn, &workspace.id, "Página").unwrap();
+        set_page_banner(&conn, &page.id, Some("https://example.com/a.jpg"), Some(50.0)).unwrap();
+
+        let updated = set_page_banner(&conn, &page.id, None, None).unwrap().unwrap();
+
+        assert_eq!(updated.banner_url, None);
+        assert_eq!(updated.banner_position_y, None);
+    }
+
+    #[test]
+    fn set_page_banner_returns_none_for_unknown_id() {
+        let conn = open_test_connection().unwrap();
+
+        let result = set_page_banner(&conn, "missing", Some("https://example.com/a.jpg"), Some(50.0)).unwrap();
 
         assert_eq!(result, None);
     }

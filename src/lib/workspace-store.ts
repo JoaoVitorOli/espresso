@@ -93,6 +93,42 @@ export async function savePageContent(id: string, content: string) {
   }))
 }
 
+export async function setPageIcon(
+  id: string,
+  icon: { emoji?: string | null; imageUrl?: string | null },
+) {
+  const iconEmoji = icon.emoji ?? null
+  const iconImageUrl = icon.imageUrl ?? null
+  await invoke('set_page_icon', { id, iconEmoji, iconImageUrl })
+  workspaceStore.setState((state) => ({
+    ...state,
+    pages: state.pages.map((page) =>
+      page.id === id
+        ? { ...page, icon_emoji: iconEmoji, icon_image_url: iconImageUrl }
+        : page,
+    ),
+  }))
+}
+
+export async function setPageBanner(
+  id: string,
+  banner: { url: string | null; positionY: number | null },
+) {
+  await invoke('set_page_banner', {
+    id,
+    bannerUrl: banner.url,
+    bannerPositionY: banner.positionY,
+  })
+  workspaceStore.setState((state) => ({
+    ...state,
+    pages: state.pages.map((page) =>
+      page.id === id
+        ? { ...page, banner_url: banner.url, banner_position_y: banner.positionY }
+        : page,
+    ),
+  }))
+}
+
 export async function renameWorkspace(id: string, title: string) {
   await invoke('update_workspace', { id, title })
   await loadWorkspaceTree()

@@ -38,6 +38,30 @@ pub fn delete_page(state: State<AppState>, id: String) -> Result<bool, String> {
 }
 
 #[tauri::command]
+pub fn set_page_icon(
+    state: State<AppState>,
+    id: String,
+    icon_emoji: Option<String>,
+    icon_image_url: Option<String>,
+) -> Result<Option<Page>, String> {
+    let conn = state.db.lock().map_err(|e| e.to_string())?;
+    pages::set_page_icon(&conn, &id, icon_emoji.as_deref(), icon_image_url.as_deref())
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn set_page_banner(
+    state: State<AppState>,
+    id: String,
+    banner_url: Option<String>,
+    banner_position_y: Option<f64>,
+) -> Result<Option<Page>, String> {
+    let conn = state.db.lock().map_err(|e| e.to_string())?;
+    pages::set_page_banner(&conn, &id, banner_url.as_deref(), banner_position_y)
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
 pub fn move_page(
     state: State<AppState>,
     id: String,

@@ -9,6 +9,10 @@ export type PageRow = {
   workspace_id: string
   title: string
   position: number
+  icon_emoji: string | null
+  icon_image_url: string | null
+  banner_url: string | null
+  banner_position_y: number | null
 }
 
 export type WorkspaceTreeNode = WorkspaceRow & { pages: PageRow[] }

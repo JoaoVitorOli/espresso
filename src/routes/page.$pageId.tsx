@@ -1,7 +1,10 @@
+import { useEffect, useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { useStore } from '@tanstack/react-store'
 
 import { PageEditor } from '@/components/editor/page-editor'
+import { PageIconPicker } from '@/components/page-appearance/page-icon-picker'
+import { AddBannerButton, PageBanner } from '@/components/page-appearance/page-banner'
 import { workspaceStore } from '@/lib/workspace-store'
 
 export const Route = createFileRoute('/page/$pageId')({ component: PageRoute })
@@ -10,6 +13,11 @@ function PageRoute() {
   const { pageId } = Route.useParams()
   const pages = useStore(workspaceStore, (state) => state.pages)
   const page = pages.find((row) => row.id === pageId)
+  const [headerHovered, setHeaderHovered] = useState(false)
+
+  useEffect(() => {
+    setHeaderHovered(false)
+  }, [pageId])
 
   if (!page) {
     return (
@@ -21,7 +29,33 @@ function PageRoute() {
 
   return (
     <div className="flex h-full flex-col gap-6 pt-9">
-      <h1 className="text-headline-lg text-foreground">{page.title}</h1>
+      <div className="flex flex-col gap-3">
+        {page.banner_url && (
+          <PageBanner
+            pageId={page.id}
+            bannerUrl={page.banner_url}
+            bannerPositionY={page.banner_position_y}
+          />
+        )}
+        <div
+          className="flex flex-col items-start gap-2"
+          onMouseEnter={() => setHeaderHovered(true)}
+          onMouseLeave={() => setHeaderHovered(false)}
+        >
+          <div className="flex items-center gap-2">
+            <PageIconPicker
+              pageId={page.id}
+              iconEmoji={page.icon_emoji}
+              iconImageUrl={page.icon_image_url}
+              forceVisible={headerHovered}
+            />
+            {!page.banner_url && (
+              <AddBannerButton pageId={page.id} forceVisible={headerHovered} />
+            )}
+          </div>
+          <h1 className="text-headline-lg text-foreground">{page.title}</h1>
+        </div>
+      </div>
       <PageEditor key={page.id} pageId={page.id} content={page.content} />
     </div>
   )

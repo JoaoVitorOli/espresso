@@ -112,7 +112,19 @@ function PageItem({
               onClick={() => onSelect(page.id)}
               className="flex flex-1 items-center gap-2 py-2"
             >
-              <FileTextIcon className="size-3.5 shrink-0" />
+              {page.icon_image_url ? (
+                <img
+                  src={page.icon_image_url}
+                  alt=""
+                  className="size-3.5 shrink-0 rounded-full object-cover"
+                />
+              ) : page.icon_emoji ? (
+                <span className="shrink-0 text-label-md leading-none">
+                  {page.icon_emoji}
+                </span>
+              ) : (
+                <FileTextIcon className="size-3.5 shrink-0" />
+              )}
               <span className="truncate">{page.title}</span>
             </button>
           </motion.div>

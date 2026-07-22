@@ -9,7 +9,11 @@ pub struct AppState {
     pub db: Mutex<Connection>,
 }
 
-const MIGRATIONS: &[(&str, &str)] = &[("0001_init", include_str!("../../migrations/0001_init.sql"))];
+const MIGRATIONS: &[(&str, &str)] = &[
+    ("0001_init", include_str!("../../migrations/0001_init.sql")),
+    ("0002_page_icon", include_str!("../../migrations/0002_page_icon.sql")),
+    ("0003_page_banner", include_str!("../../migrations/0003_page_banner.sql")),
+];
 
 fn run_migrations(conn: &Connection) -> rusqlite::Result<()> {
     conn.execute_batch(
