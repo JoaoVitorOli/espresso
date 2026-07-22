@@ -63,11 +63,11 @@ Marco visual grande: já dá pra escrever e ver a UI do editor batendo com a ref
 - [x] Schema `tags`/`page_tags` (já existia desde a Fase 1); comandos Rust de CRUD + associação a páginas (TDD, 10 testes) — `src-tauri/src/db/tags.rs`
 - [x] UI de chips — `bg-primary/15` + `text-primary` (glow), decisão do usuário: cor única (lime), sem paleta por tag apesar da coluna `tags.color` existir no schema — `src/components/tags/tag-chip.tsx` + `src/components/tags/page-tags-picker.tsx` (busca/cria/aplica/remove tag na página)
 
-### Fase 8 — Anexos (Cloudflare R2)
+### Fase 8 — Anexos (Cloudflare R2) (concluído)
 
-> ⚠️ Requer bucket R2 + token de API criados pelo usuário antes de começar.
-
-- [ ] Bloco de imagem/arquivo no Plate; upload via comando Tauri; URL salva no JSON do bloco
+- [x] Bloco de imagem/arquivo no Plate; upload via comando Tauri; URL salva no JSON do bloco — `save_attachment` agora envia pro R2 (`src-tauri/src/r2.rs`, TDD: parsing de config e geração de key) em vez de disco local; `write_attachment`/anexos locais removidos (decisão do ARCHITECTURE.md)
+- [x] Credenciais via `.env` na raiz do repo (`S3_API`, `R2_ACCESS_KEY_ID`, `R2_SECRET_KEY`, `PUBLIC_DEV_URL`), carregado em runtime via `dotenvy` (`src-tauri/src/lib.rs`, resolve o caminho a partir de `CARGO_MANIFEST_DIR` pra funcionar independente do cwd)
+- [x] Testado com upload real contra o bucket do usuário (arquivo de smoke test enviado e removido em seguida)
 
 ### Fase 9 — Auth + Sync (Supabase)
 

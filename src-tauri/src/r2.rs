@@ -1,0 +1,173 @@
+use std::time::Duration;
+
+use rusty_s3::{Bucket, Credentials, S3Action, UrlStyle};
+use url::Url;
+
+use crate::attachments::sanitize_file_name;
+
+const PRESIGN_DURATION: Duration = Duration::from_secs(60);
+const REGION: &str = "auto";
+const DEFAULT_BUCKET: &str = "espresso";
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct R2Config {
+    pub endpoint: Url,
+    pub bucket: String,
+    pub access_key_id: String,
+    pub secret_key: String,
+    pub public_url_base: String,
+}
+
+pub fn parse_r2_config(
+    s3_api: &str,
+    access_key_id: &str,
+    secret_key: &str,
+    public_url_base: &str,
+) -> Result<R2Config, String> {
+    if access_key_id.is_empty() {
+        return Err("R2_ACCESS_KEY_ID não configurada".to_string());
+    }
+    if secret_key.is_empty() {
+        return Err("R2_SECRET_KEY não configurada".to_string());
+    }
+    if public_url_base.is_empty() {
+        return Err("PUBLIC_DEV_URL não configurada".to_string());
+    }
+
+    let url = Url::parse(s3_api).map_err(|e| format!("S3_API inválida: {e}"))?;
+
+    let bucket = url.path().trim_matches('/');
+    let bucket = if bucket.is_empty() { DEFAULT_BUCKET } else { bucket }.to_string();
+
+    let mut endpoint = url;
+    endpoint.set_path("");
+
+    Ok(R2Config {
+        endpoint,
+        bucket,
+        access_key_id: access_key_id.to_string(),
+        secret_key: secret_key.to_string(),
+        public_url_base: public_url_base.trim_end_matches('/').to_string(),
+    })
+}
+
+pub fn load_r2_config_from_env() -> Result<R2Config, String> {
+    let read = |key: &str| {
+        std::env::var(key).map_err(|_| format!("variável de ambiente {key} não configurada"))
+    };
+
+    parse_r2_config(
+        &read("S3_API")?,
+        &read("R2_ACCESS_KEY_ID")?,
+        &read("R2_SECRET_KEY")?,
+        &read("PUBLIC_DEV_URL")?,
+    )
+}
+
+pub fn object_key(original_name: &str) -> String {
+    format!("{}-{}", uuid::Uuid::new_v4(), sanitize_file_name(original_name))
+}
+
+pub fn public_url(config: &R2Config, key: &str) -> String {
+    format!("{}/{}", config.public_url_base, key)
+}
+
+pub async fn upload_object(
+    config: &R2Config,
+    key: &str,
+    content_type: &str,
+    data: Vec<u8>,
+) -> Result<(), String> {
+    let bucket = Bucket::new(
+        config.endpoint.clone(),
+        UrlStyle::Path,
+        config.bucket.clone(),
+        REGION,
+    )
+    .map_err(|e| e.to_string())?;
+    let credentials = Credentials::new(&config.access_key_id, &config.secret_key);
+
+    let action = bucket.put_object(Some(&credentials), key);
+    let signed_url = action.sign(PRESIGN_DURATION);
+
+    let client = reqwest::Client::new();
+    client
+        .put(signed_url)
+        .header("content-type", content_type)
+        .body(data)
+        .send()
+        .await
+        .map_err(|e| e.to_string())?
+        .error_for_status()
+        .map_err(|e| e.to_string())?;
+
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parse_r2_config_extracts_bucket_from_s3_api_path() {
+        let config = parse_r2_config(
+            "https://abc123.r2.cloudflarestorage.com/espresso",
+            "key",
+            "secret",
+            "https://pub-xyz.r2.dev",
+        )
+        .unwrap();
+
+        assert_eq!(config.bucket, "espresso");
+        assert_eq!(config.endpoint.host_str(), Some("abc123.r2.cloudflarestorage.com"));
+    }
+
+    #[test]
+    fn parse_r2_config_defaults_bucket_when_s3_api_has_no_path() {
+        let config = parse_r2_config(
+            "https://abc123.r2.cloudflarestorage.com",
+            "key",
+            "secret",
+            "https://pub-xyz.r2.dev",
+        )
+        .unwrap();
+
+        assert_eq!(config.bucket, "espresso");
+    }
+
+    #[test]
+    fn parse_r2_config_rejects_invalid_url() {
+        assert!(parse_r2_config("not a url", "key", "secret", "https://x").is_err());
+    }
+
+    #[test]
+    fn parse_r2_config_rejects_empty_credentials() {
+        assert!(parse_r2_config("https://x.com", "", "secret", "https://y").is_err());
+        assert!(parse_r2_config("https://x.com", "key", "", "https://y").is_err());
+        assert!(parse_r2_config("https://x.com", "key", "secret", "").is_err());
+    }
+
+    #[test]
+    fn parse_r2_config_trims_trailing_slash_from_public_url() {
+        let config = parse_r2_config("https://x.com/b", "k", "s", "https://pub.dev/").unwrap();
+        assert_eq!(config.public_url_base, "https://pub.dev");
+    }
+
+    #[test]
+    fn object_key_keeps_sanitized_name_suffix() {
+        let key = object_key("Relatório Final.pdf");
+        assert!(key.ends_with("-Relatório Final.pdf"));
+    }
+
+    #[test]
+    fn public_url_joins_base_and_key() {
+        let config = R2Config {
+            endpoint: Url::parse("https://x.com").unwrap(),
+            bucket: "b".to_string(),
+            access_key_id: "k".to_string(),
+            secret_key: "s".to_string(),
+            public_url_base: "https://pub.dev".to_string(),
+        };
+        assert_eq!(public_url(&config, "abc-file.png"), "https://pub.dev/abc-file.png");
+    }
+}

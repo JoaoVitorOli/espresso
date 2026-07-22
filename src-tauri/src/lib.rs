@@ -1,13 +1,18 @@
 mod attachments;
 mod commands;
 mod db;
+mod r2;
 
 use db::AppState;
+use std::path::Path;
 use std::sync::Mutex;
 use tauri::Manager;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+  let manifest_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
+  dotenvy::from_path(manifest_dir.join("../.env")).ok();
+
   let mut builder = tauri::Builder::default();
 
   #[cfg(desktop)]

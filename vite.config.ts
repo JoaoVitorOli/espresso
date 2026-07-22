@@ -14,6 +14,11 @@ const config = defineConfig({
     tanstackRouter({ target: 'react', autoCodeSplitting: true }),
     viteReact(),
   ],
+  server: {
+    watch: {
+      ignored: ['**/src-tauri/target/**'],
+    },
+  },
 })
 
 export default config

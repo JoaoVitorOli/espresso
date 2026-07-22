@@ -1,9 +1,9 @@
-use crate::attachments::{percent_decode, validate_attachment_size, write_attachment};
+use crate::attachments::{percent_decode, validate_attachment_size};
+use crate::r2::{load_r2_config_from_env, object_key, public_url, upload_object};
 use tauri::ipc::{InvokeBody, Request};
-use tauri::Manager;
 
 #[tauri::command]
-pub fn save_attachment(app: tauri::AppHandle, request: Request) -> Result<String, String> {
+pub async fn save_attachment(request: Request<'_>) -> Result<String, String> {
     let InvokeBody::Raw(data) = request.body() else {
         return Err("corpo da requisição deve ser binário".to_string());
     };
@@ -17,13 +17,18 @@ pub fn save_attachment(app: tauri::AppHandle, request: Request) -> Result<String
         .map(percent_decode)
         .unwrap_or_else(|| "arquivo".to_string());
 
-    let dir = app
-        .path()
-        .app_data_dir()
-        .map_err(|e| e.to_string())?
-        .join("attachments");
+    let content_type = request
+        .headers()
+        .get("x-content-type")
+        .and_then(|value| value.to_str().ok())
+        .unwrap_or("application/octet-stream")
+        .to_string();
 
-    let path = write_attachment(&dir, &file_name, data).map_err(|e| e.to_string())?;
+    let data = data.clone();
 
-    Ok(path.to_string_lossy().into_owned())
+    let config = load_r2_config_from_env()?;
+    let key = object_key(&file_name);
+    upload_object(&config, &key, &content_type, data).await?;
+
+    Ok(public_url(&config, &key))
 }

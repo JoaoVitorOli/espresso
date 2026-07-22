@@ -1,4 +1,4 @@
-import { convertFileSrc, invoke, isTauri } from '@tauri-apps/api/core'
+import { invoke, isTauri } from '@tauri-apps/api/core'
 
 type AttachmentKind = 'audio' | 'file' | 'image' | 'video'
 
@@ -42,10 +42,12 @@ async function saveAttachment(file: File): Promise<string> {
   if (!isTauri()) return URL.createObjectURL(file)
 
   const bytes = await file.arrayBuffer()
-  const path = await invoke<string>('save_attachment', bytes, {
-    headers: { 'x-file-name': encodeURIComponent(file.name) },
+  return invoke<string>('save_attachment', bytes, {
+    headers: {
+      'x-file-name': encodeURIComponent(file.name),
+      'x-content-type': file.type || 'application/octet-stream',
+    },
   })
-  return convertFileSrc(path)
 }
 
 async function pickAttachment(

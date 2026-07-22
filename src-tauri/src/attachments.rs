@@ -1,5 +1,3 @@
-use std::path::{Path, PathBuf};
-
 pub const MAX_ATTACHMENT_BYTES: usize = 50 * 1024 * 1024;
 
 pub fn sanitize_file_name(name: &str) -> String {
@@ -38,18 +36,6 @@ pub fn validate_attachment_size(size: usize) -> Result<(), String> {
         ));
     }
     Ok(())
-}
-
-pub fn write_attachment(dir: &Path, original_name: &str, data: &[u8]) -> std::io::Result<PathBuf> {
-    std::fs::create_dir_all(dir)?;
-    let file_name = format!(
-        "{}-{}",
-        uuid::Uuid::new_v4(),
-        sanitize_file_name(original_name)
-    );
-    let path = dir.join(file_name);
-    std::fs::write(&path, data)?;
-    Ok(path)
 }
 
 pub fn percent_decode(value: &str) -> String {
@@ -135,53 +121,5 @@ mod tests {
     fn validate_attachment_size_accepts_within_limit() {
         assert!(validate_attachment_size(1).is_ok());
         assert!(validate_attachment_size(MAX_ATTACHMENT_BYTES).is_ok());
-    }
-
-    fn temp_dir() -> PathBuf {
-        std::env::temp_dir().join(format!("espresso-test-{}", uuid::Uuid::new_v4()))
-    }
-
-    #[test]
-    fn write_attachment_persists_bytes() {
-        let dir = temp_dir();
-
-        let path = write_attachment(&dir, "nota.txt", b"conteudo").unwrap();
-
-        assert_eq!(std::fs::read(&path).unwrap(), b"conteudo");
-        std::fs::remove_dir_all(&dir).unwrap();
-    }
-
-    #[test]
-    fn write_attachment_keeps_original_name_and_extension_in_path() {
-        let dir = temp_dir();
-
-        let path = write_attachment(&dir, "nota.txt", b"x").unwrap();
-
-        let file_name = path.file_name().unwrap().to_string_lossy();
-        assert!(file_name.ends_with("-nota.txt"));
-        std::fs::remove_dir_all(&dir).unwrap();
-    }
-
-    #[test]
-    fn write_attachment_generates_unique_paths_for_same_name() {
-        let dir = temp_dir();
-
-        let first = write_attachment(&dir, "nota.txt", b"a").unwrap();
-        let second = write_attachment(&dir, "nota.txt", b"b").unwrap();
-
-        assert_ne!(first, second);
-        assert_eq!(std::fs::read(&first).unwrap(), b"a");
-        assert_eq!(std::fs::read(&second).unwrap(), b"b");
-        std::fs::remove_dir_all(&dir).unwrap();
-    }
-
-    #[test]
-    fn write_attachment_sanitizes_traversal_attempts() {
-        let dir = temp_dir();
-
-        let path = write_attachment(&dir, "../../fora.txt", b"x").unwrap();
-
-        assert!(path.starts_with(&dir));
-        std::fs::remove_dir_all(&dir).unwrap();
     }
 }
