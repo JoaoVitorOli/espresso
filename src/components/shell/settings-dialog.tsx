@@ -1,5 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useStore } from '@tanstack/react-store'
+import { getVersion } from '@tauri-apps/api/app'
+import { isTauri } from '@tauri-apps/api/core'
+import { open as openShell } from '@tauri-apps/plugin-shell'
 import { CheckIcon, LayoutIcon, LogOutIcon, RefreshCwIcon, TrashIcon, UserIcon } from 'lucide-react'
 import { toast } from 'sonner'
 
@@ -62,7 +65,17 @@ function SettingsDialog({
   const [signingIn, setSigningIn] = useState(false)
   const [syncing, setSyncing] = useState(false)
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false)
+  const [version, setVersion] = useState<string | null>(null)
   const session = useStore(authStore, (state) => state.session)
+
+  useEffect(() => {
+    if (!isTauri()) return
+    getVersion().then(setVersion).catch(() => {})
+  }, [])
+
+  function handleOpenGithub() {
+    void openShell('https://github.com/JoaoVitorOli')
+  }
 
   async function handleGoogleLogin() {
     setSigningIn(true)
@@ -283,6 +296,17 @@ function SettingsDialog({
             {cleaningUp ? 'Limpando…' : 'Limpar anexos não usados'}
           </Button>
         </div>
+
+        <p className="text-center text-label-sm text-muted-foreground">
+          {version ? `Espresso v${version}` : 'Espresso'} — desenvolvido por{' '}
+          <button
+            type="button"
+            onClick={handleOpenGithub}
+            className="underline underline-offset-2 hover:text-foreground"
+          >
+            João Vitor
+          </button>
+        </p>
       </DialogContent>
 
       <LogoutConfirmDialog
