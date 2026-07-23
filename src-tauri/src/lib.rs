@@ -11,10 +11,28 @@ use std::sync::Mutex;
 use tauri::Manager;
 use tauri_plugin_deep_link::DeepLinkExt;
 
+const EMBEDDED_ENV_KEYS: &[(&str, Option<&str>)] = &[
+  ("S3_API", option_env!("S3_API")),
+  ("R2_ACCESS_KEY_ID", option_env!("R2_ACCESS_KEY_ID")),
+  ("R2_SECRET_KEY", option_env!("R2_SECRET_KEY")),
+  ("PUBLIC_DEV_URL", option_env!("PUBLIC_DEV_URL")),
+  ("SUPABASE_PROJECT_URL", option_env!("SUPABASE_PROJECT_URL")),
+  ("SUPABASE_ANON_PUBLIC", option_env!("SUPABASE_ANON_PUBLIC")),
+  ("UNSPLASH_ACCESS_KEY", option_env!("UNSPLASH_ACCESS_KEY")),
+];
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
   let manifest_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
   dotenvy::from_path(manifest_dir.join("../.env")).ok();
+
+  for (key, value) in EMBEDDED_ENV_KEYS {
+    if std::env::var(key).is_err() {
+      if let Some(value) = value {
+        std::env::set_var(key, value);
+      }
+    }
+  }
 
   let mut builder = tauri::Builder::default();
 
