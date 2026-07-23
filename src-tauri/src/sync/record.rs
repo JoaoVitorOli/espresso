@@ -69,6 +69,20 @@ pub fn mark_synced(conn: &Connection, table: SyncTable, id: &str, synced_at: &st
     Ok(changed > 0)
 }
 
+pub fn list_deleted(conn: &Connection, table: SyncTable) -> rusqlite::Result<Vec<String>> {
+    let mut stmt = conn.prepare("SELECT record_id FROM deleted_records WHERE table_name = ?1 ORDER BY record_id")?;
+    let rows = stmt.query_map(params![table.name()], |row| row.get(0))?;
+    rows.collect()
+}
+
+pub fn clear_deleted(conn: &Connection, table: SyncTable, id: &str) -> rusqlite::Result<()> {
+    conn.execute(
+        "DELETE FROM deleted_records WHERE table_name = ?1 AND record_id = ?2",
+        params![table.name(), id],
+    )?;
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -174,5 +188,36 @@ mod tests {
         assert_eq!(all[0].id, workspace.id);
         assert!(all[0].dirty);
         assert_eq!(all[0].last_synced_at, None);
+    }
+
+    #[test]
+    fn list_deleted_returns_ids_of_deleted_pages() {
+        let conn = open_test_connection().unwrap();
+        let workspace = create_workspace(&conn, "Workspace").unwrap();
+        let page = create_page(&conn, &workspace.id, "Página").unwrap();
+        crate::db::pages::delete_page(&conn, &page.id).unwrap();
+
+        let deleted = list_deleted(&conn, SyncTable::Pages).unwrap();
+
+        assert_eq!(deleted, vec![page.id]);
+    }
+
+    #[test]
+    fn list_deleted_is_empty_when_nothing_was_deleted() {
+        let conn = open_test_connection().unwrap();
+
+        assert!(list_deleted(&conn, SyncTable::Pages).unwrap().is_empty());
+    }
+
+    #[test]
+    fn clear_deleted_removes_the_tombstone() {
+        let conn = open_test_connection().unwrap();
+        let workspace = create_workspace(&conn, "Workspace").unwrap();
+        let page = create_page(&conn, &workspace.id, "Página").unwrap();
+        crate::db::pages::delete_page(&conn, &page.id).unwrap();
+
+        clear_deleted(&conn, SyncTable::Pages, &page.id).unwrap();
+
+        assert!(list_deleted(&conn, SyncTable::Pages).unwrap().is_empty());
     }
 }

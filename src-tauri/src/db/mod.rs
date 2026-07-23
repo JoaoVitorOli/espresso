@@ -18,6 +18,7 @@ const MIGRATIONS: &[(&str, &str)] = &[
     ("0003_page_banner", include_str!("../../migrations/0003_page_banner.sql")),
     ("0004_blocks_fts", include_str!("../../migrations/0004_blocks_fts.sql")),
     ("0005_sync_flags", include_str!("../../migrations/0005_sync_flags.sql")),
+    ("0006_tombstones", include_str!("../../migrations/0006_tombstones.sql")),
 ];
 
 fn run_migrations(conn: &Connection) -> rusqlite::Result<()> {

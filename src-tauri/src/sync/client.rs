@@ -26,6 +26,10 @@ pub fn upsert_url(config: &SupabaseConfig, table: &str) -> String {
     format!("{}/rest/v1/{table}?on_conflict=id", config.url)
 }
 
+pub fn delete_url(config: &SupabaseConfig, table: &str, ids: &[String]) -> String {
+    format!("{}/rest/v1/{table}?id=in.({})", config.url, ids.join(","))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -55,6 +59,13 @@ mod tests {
             url,
             "https://project.supabase.co/rest/v1/workspaces?on_conflict=id"
         );
+    }
+
+    #[test]
+    fn delete_url_filters_by_id_list() {
+        let url = delete_url(&config(), "pages", &["a".to_string(), "b".to_string()]);
+
+        assert_eq!(url, "https://project.supabase.co/rest/v1/pages?id=in.(a,b)");
     }
 
     #[test]

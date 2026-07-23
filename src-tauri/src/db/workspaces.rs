@@ -92,7 +92,23 @@ pub fn update_workspace(
 }
 
 pub fn delete_workspace(conn: &Connection, id: &str) -> rusqlite::Result<bool> {
+    let page_ids = crate::db::pages::list_page_ids_in_workspace(conn, id)?;
     let changed = conn.execute("DELETE FROM workspaces WHERE id = ?1", params![id])?;
+    if changed > 0 {
+        let timestamp = now();
+        conn.execute(
+            "INSERT INTO deleted_records (table_name, record_id, deleted_at) VALUES ('workspaces', ?1, ?2)
+             ON CONFLICT(table_name, record_id) DO UPDATE SET deleted_at = excluded.deleted_at",
+            params![id, timestamp],
+        )?;
+        for page_id in page_ids {
+            conn.execute(
+                "INSERT INTO deleted_records (table_name, record_id, deleted_at) VALUES ('pages', ?1, ?2)
+                 ON CONFLICT(table_name, record_id) DO UPDATE SET deleted_at = excluded.deleted_at",
+                params![page_id, timestamp],
+            )?;
+        }
+    }
     Ok(changed > 0)
 }
 
@@ -225,6 +241,39 @@ mod tests {
         let conn = open_test_connection().unwrap();
 
         assert!(!delete_workspace(&conn, "missing").unwrap());
+    }
+
+    #[test]
+    fn delete_workspace_records_tombstones_for_itself_and_its_pages() {
+        let conn = open_test_connection().unwrap();
+        let workspace = create_workspace(&conn, "Projetos").unwrap();
+        let page = crate::db::pages::create_page(&conn, &workspace.id, "Página").unwrap();
+
+        delete_workspace(&conn, &workspace.id).unwrap();
+
+        let mut stmt = conn
+            .prepare("SELECT table_name, record_id FROM deleted_records ORDER BY table_name, record_id")
+            .unwrap();
+        let tombstones: Vec<(String, String)> = stmt
+            .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))
+            .unwrap()
+            .collect::<rusqlite::Result<_>>()
+            .unwrap();
+
+        assert!(tombstones.contains(&("pages".to_string(), page.id)));
+        assert!(tombstones.contains(&("workspaces".to_string(), workspace.id)));
+    }
+
+    #[test]
+    fn delete_workspace_does_not_record_tombstone_for_unknown_id() {
+        let conn = open_test_connection().unwrap();
+
+        delete_workspace(&conn, "missing").unwrap();
+
+        let count: i64 = conn
+            .query_row("SELECT COUNT(*) FROM deleted_records", [], |row| row.get(0))
+            .unwrap();
+        assert_eq!(count, 0);
     }
 
     #[test]

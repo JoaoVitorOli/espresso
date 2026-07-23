@@ -87,12 +87,12 @@ function SettingsDialog({
     setSyncing(true)
     try {
       const summary = await runSync()
-      const total = summary.pushed + summary.pulled + summary.conflicts
+      const total = summary.pushed + summary.pulled + summary.conflicts + summary.deleted
       if (total === 0) {
         toast.success('Tudo sincronizado', { description: 'Nenhuma mudança pendente.' })
       } else {
         toast.success('Sincronização concluída', {
-          description: `${summary.pushed} enviada(s), ${summary.pulled} recebida(s), ${summary.conflicts} conflito(s).`,
+          description: `${summary.pushed} enviada(s), ${summary.pulled} recebida(s), ${summary.deleted} apagada(s), ${summary.conflicts} conflito(s).`,
         })
       }
     } catch (error) {

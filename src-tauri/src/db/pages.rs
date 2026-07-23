@@ -124,10 +124,22 @@ pub fn update_page(
 
 pub fn delete_page(conn: &Connection, id: &str) -> rusqlite::Result<bool> {
     let changed = conn.execute("DELETE FROM pages WHERE id = ?1", params![id])?;
+    if changed > 0 {
+        record_tombstone(conn, id)?;
+    }
     Ok(changed > 0)
 }
 
-fn list_page_ids_in_workspace(conn: &Connection, workspace_id: &str) -> rusqlite::Result<Vec<String>> {
+fn record_tombstone(conn: &Connection, page_id: &str) -> rusqlite::Result<()> {
+    conn.execute(
+        "INSERT INTO deleted_records (table_name, record_id, deleted_at) VALUES ('pages', ?1, ?2)
+         ON CONFLICT(table_name, record_id) DO UPDATE SET deleted_at = excluded.deleted_at",
+        params![page_id, now()],
+    )?;
+    Ok(())
+}
+
+pub(crate) fn list_page_ids_in_workspace(conn: &Connection, workspace_id: &str) -> rusqlite::Result<Vec<String>> {
     let mut stmt = conn.prepare("SELECT id FROM pages WHERE workspace_id = ?1 ORDER BY position")?;
     let rows = stmt.query_map(params![workspace_id], |row| row.get(0))?;
     rows.collect()
@@ -363,6 +375,36 @@ mod tests {
         let deleted = delete_page(&conn, "missing").unwrap();
 
         assert!(!deleted);
+    }
+
+    #[test]
+    fn delete_page_records_a_tombstone_for_sync() {
+        let conn = open_test_connection().unwrap();
+        let workspace = create_workspace(&conn, "Workspace").unwrap();
+        let created = create_page(&conn, &workspace.id, "Pra apagar").unwrap();
+
+        delete_page(&conn, &created.id).unwrap();
+
+        let count: i64 = conn
+            .query_row(
+                "SELECT COUNT(*) FROM deleted_records WHERE table_name = 'pages' AND record_id = ?1",
+                params![created.id],
+                |row| row.get(0),
+            )
+            .unwrap();
+        assert_eq!(count, 1);
+    }
+
+    #[test]
+    fn delete_page_does_not_record_tombstone_for_unknown_id() {
+        let conn = open_test_connection().unwrap();
+
+        delete_page(&conn, "missing").unwrap();
+
+        let count: i64 = conn
+            .query_row("SELECT COUNT(*) FROM deleted_records", [], |row| row.get(0))
+            .unwrap();
+        assert_eq!(count, 0);
     }
 
     #[test]

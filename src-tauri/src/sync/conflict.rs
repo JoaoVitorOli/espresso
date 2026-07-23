@@ -17,6 +17,7 @@ pub enum SyncDecision {
     Push,
     Pull,
     Conflict,
+    Delete,
     NoOp,
 }
 
@@ -25,7 +26,7 @@ pub fn resolve_conflict(local: &LocalPageSync, remote: Option<&RemotePageSync>) 
         return if local.dirty {
             SyncDecision::Push
         } else {
-            SyncDecision::NoOp
+            SyncDecision::Delete
         };
     };
 
@@ -69,14 +70,14 @@ mod tests {
     }
 
     #[test]
-    fn does_nothing_for_clean_local_page_absent_remotely() {
+    fn deletes_locally_when_clean_page_is_absent_remotely() {
         let local = LocalPageSync {
             updated_at: at(100),
             dirty: false,
-            last_synced_at: None,
+            last_synced_at: Some(at(100)),
         };
 
-        assert_eq!(resolve_conflict(&local, None), SyncDecision::NoOp);
+        assert_eq!(resolve_conflict(&local, None), SyncDecision::Delete);
     }
 
     #[test]
