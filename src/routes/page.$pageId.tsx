@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useStore } from '@tanstack/react-store'
 
 import { BacklinksPanel } from '@/components/editor/backlinks-panel'
@@ -13,13 +13,21 @@ export const Route = createFileRoute('/page/$pageId')({ component: PageRoute })
 
 function PageRoute() {
   const { pageId } = Route.useParams()
+  const navigate = useNavigate()
   const pages = useStore(workspaceStore, (state) => state.pages)
+  const status = useStore(workspaceStore, (state) => state.status)
   const page = pages.find((row) => row.id === pageId)
   const [headerHovered, setHeaderHovered] = useState(false)
 
   useEffect(() => {
     setHeaderHovered(false)
   }, [pageId])
+
+  useEffect(() => {
+    if (status === 'loaded' && !page) {
+      navigate({ to: '/' })
+    }
+  }, [status, page, navigate])
 
   if (!page) {
     return (
