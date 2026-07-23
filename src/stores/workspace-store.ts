@@ -103,6 +103,13 @@ export async function moveWorkspace(id: string, index: number) {
   await loadWorkspaceTree()
 }
 
+export type PageSortBy = 'title' | 'created_at'
+
+export async function sortWorkspacePages(workspaceId: string, sortBy: PageSortBy) {
+  await invoke('sort_pages', { workspaceId, sortBy })
+  await loadWorkspaceTree()
+}
+
 export async function savePageContent(
   id: string,
   content: string,

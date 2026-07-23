@@ -38,6 +38,13 @@ fn now() -> String {
     chrono::Utc::now().to_rfc3339()
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum SortBy {
+    Title,
+    CreatedAt,
+}
+
 fn next_position(conn: &Connection, workspace_id: &str) -> rusqlite::Result<f64> {
     conn.query_row(
         "SELECT COALESCE(MAX(position), -1.0) + 1.0 FROM pages WHERE workspace_id = ?1",
@@ -168,6 +175,19 @@ pub fn move_page(
     }
 
     get_page(conn, id)
+}
+
+pub fn sort_pages(conn: &Connection, workspace_id: &str, sort_by: SortBy) -> rusqlite::Result<()> {
+    let order_by = match sort_by {
+        SortBy::Title => "title COLLATE NOCASE",
+        SortBy::CreatedAt => "created_at",
+    };
+    let mut stmt = conn.prepare(&format!(
+        "SELECT id FROM pages WHERE workspace_id = ?1 ORDER BY {order_by}"
+    ))?;
+    let ids: Vec<String> = stmt.query_map(params![workspace_id], |row| row.get(0))?.collect::<rusqlite::Result<_>>()?;
+
+    renumber_pages(conn, &ids, &now())
 }
 
 pub fn set_page_icon(
@@ -400,6 +420,66 @@ mod tests {
         let result = move_page(&conn, "missing", &workspace.id, 0).unwrap();
 
         assert_eq!(result, None);
+    }
+
+    #[test]
+    fn sort_pages_orders_alphabetically_case_insensitive() {
+        let conn = open_test_connection().unwrap();
+        let workspace = create_workspace(&conn, "Workspace").unwrap();
+        let banana = create_page(&conn, &workspace.id, "banana").unwrap();
+        let acai = create_page(&conn, &workspace.id, "Açaí").unwrap();
+        let cafe = create_page(&conn, &workspace.id, "café").unwrap();
+
+        sort_pages(&conn, &workspace.id, SortBy::Title).unwrap();
+
+        let ids = list_page_ids_in_workspace(&conn, &workspace.id).unwrap();
+        assert_eq!(ids, vec![acai.id, banana.id, cafe.id]);
+    }
+
+    #[test]
+    fn sort_pages_orders_by_created_at_oldest_first() {
+        let conn = open_test_connection().unwrap();
+        let workspace = create_workspace(&conn, "Workspace").unwrap();
+        let first = create_page(&conn, &workspace.id, "Z - primeira criada").unwrap();
+        let second = create_page(&conn, &workspace.id, "A - segunda criada").unwrap();
+        move_page(&conn, &second.id, &workspace.id, 0).unwrap();
+
+        sort_pages(&conn, &workspace.id, SortBy::CreatedAt).unwrap();
+
+        let ids = list_page_ids_in_workspace(&conn, &workspace.id).unwrap();
+        assert_eq!(ids, vec![first.id, second.id]);
+    }
+
+    #[test]
+    fn sort_pages_only_affects_given_workspace() {
+        let conn = open_test_connection().unwrap();
+        let a = create_workspace(&conn, "A").unwrap();
+        let b = create_workspace(&conn, "B").unwrap();
+        let b_only = create_page(&conn, &b.id, "b").unwrap();
+        create_page(&conn, &a.id, "z").unwrap();
+        create_page(&conn, &a.id, "a").unwrap();
+
+        sort_pages(&conn, &a.id, SortBy::Title).unwrap();
+
+        let b_ids = list_page_ids_in_workspace(&conn, &b.id).unwrap();
+        assert_eq!(b_ids, vec![b_only.id]);
+    }
+
+    #[test]
+    fn sort_pages_renumbers_positions_sequentially() {
+        let conn = open_test_connection().unwrap();
+        let workspace = create_workspace(&conn, "Workspace").unwrap();
+        create_page(&conn, &workspace.id, "b").unwrap();
+        create_page(&conn, &workspace.id, "a").unwrap();
+
+        sort_pages(&conn, &workspace.id, SortBy::Title).unwrap();
+
+        let positions = list_pages(&conn)
+            .unwrap()
+            .into_iter()
+            .map(|p| p.position)
+            .collect::<Vec<_>>();
+        assert_eq!(positions, vec![0.0, 1.0]);
     }
 
     #[test]

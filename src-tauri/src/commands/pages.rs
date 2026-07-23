@@ -1,5 +1,5 @@
 use crate::db::blocks::{self, Backlink, BlockInput, LinkInput};
-use crate::db::pages::{self, Page};
+use crate::db::pages::{self, Page, SortBy};
 use crate::db::AppState;
 use tauri::State;
 
@@ -88,4 +88,10 @@ pub fn move_page(
 ) -> Result<Option<Page>, String> {
     let conn = state.db.lock().map_err(|e| e.to_string())?;
     pages::move_page(&conn, &id, &workspace_id, index).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn sort_pages(state: State<AppState>, workspace_id: String, sort_by: SortBy) -> Result<(), String> {
+    let conn = state.db.lock().map_err(|e| e.to_string())?;
+    pages::sort_pages(&conn, &workspace_id, sort_by).map_err(|e| e.to_string())
 }

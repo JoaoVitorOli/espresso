@@ -87,6 +87,7 @@ pub fn run() {
       commands::pages::set_page_banner,
       commands::pages::delete_page,
       commands::pages::move_page,
+      commands::pages::sort_pages,
       commands::pages::sync_page_blocks,
       commands::pages::list_backlinks,
       commands::search::search_pages,

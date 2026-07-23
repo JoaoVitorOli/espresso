@@ -3,7 +3,9 @@ import { useDraggable, useDroppable } from '@dnd-kit/core'
 import { CSS } from '@dnd-kit/utilities'
 import { AnimatePresence, motion } from 'motion/react'
 import {
+  ArrowDownAZIcon,
   ChevronRightIcon,
+  ClockArrowDownIcon,
   FileTextIcon,
   FolderIcon,
   PencilIcon,
@@ -16,6 +18,7 @@ import {
   ContextMenu,
   ContextMenuContent,
   ContextMenuItem,
+  ContextMenuSeparator,
   ContextMenuTrigger,
 } from '@/components/ui/context-menu'
 import { cn } from '@/lib/utils'
@@ -26,6 +29,7 @@ import {
   deleteWorkspace,
   renamePage,
   renameWorkspace,
+  sortWorkspacePages,
 } from '@/stores/workspace-store'
 
 import { DeleteConfirmDialog } from './delete-confirm-dialog'
@@ -272,6 +276,26 @@ function WorkspaceItem({
           <ContextMenuItem onSelect={() => setRenameOpen(true)}>
             <PencilIcon />
             Renomear
+          </ContextMenuItem>
+          <ContextMenuItem
+            onSelect={() => {
+              void sortWorkspacePages(workspace.id, 'title').then(() => {
+                toast.success('Páginas organizadas por nome')
+              })
+            }}
+          >
+            <ArrowDownAZIcon />
+            Ordenar por nome
+          </ContextMenuItem>
+          <ContextMenuItem
+            onSelect={() => {
+              void sortWorkspacePages(workspace.id, 'created_at').then(() => {
+                toast.success('Páginas organizadas por data de criação')
+              })
+            }}
+          >
+            <ClockArrowDownIcon />
+            Ordenar por data de criação
           </ContextMenuItem>
           <ContextMenuItem
             variant="destructive"
