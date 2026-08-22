@@ -12,3 +12,8 @@ dist-ssr
 __unconfig*
 todos.json
 src-tauri/keys/
+
+# Skills de terceiros (emilkowalski/skill) — uso local, fora do repo publico
+.agents/
+.claude/skills/
+skills-lock.json

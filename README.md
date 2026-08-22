@@ -1,201 +1,101 @@
-Welcome to your new TanStack Start app!
+# Espresso
 
-# Getting Started
+Um app de notas desktop no estilo Notion — editor de blocos rich-text, workspaces, busca full-text, backlinks e tags — construído com **Tauri 2 (Rust)** e **React 19**.
 
-To run this application:
+O princípio central: **o SQLite local é a fonte da verdade.** O app funciona 100% offline, sem conta. Login (Google, via Supabase) é opcional e serve apenas para ligar a sincronização — nunca para desbloquear o uso.
+
+## Funcionalidades
+
+- **Editor de blocos** sobre [Plate.js](https://platejs.org/) headless: headings, listas, to-do, toggle, blockquote, code block com título, links entre páginas e mídia (imagem, vídeo, áudio com waveform). Menu de barra `/` e toolbar flutuante na seleção.
+- **Workspaces e páginas** em hierarquia de dois níveis fixos, com drag-and-drop para reordenar e mover.
+- **Busca (Cmd+K)** por título e por conteúdo, via tabela virtual FTS5 do SQLite.
+- **Backlinks** — painel por página, alimentado pelo parsing dos links no documento.
+- **Tags** coloridas por página.
+- **Personalização de página** — ícone (emoji ou imagem) e banner com reposicionamento, incluindo busca no Unsplash.
+- **Sincronização opcional** com Supabase Postgres, com resolução de conflito que nunca sobrescreve silenciosamente: divergências viram uma cópia (`Página X (conflito <data>)`) para merge manual.
+- **Auto-update** via `tauri-plugin-updater` e GitHub Releases, com artefatos assinados no CI.
+- **Shell customizado** — barra de título própria (`decorations: false`), sidebar colapsável, dark mode e animações que respeitam `prefers-reduced-motion`.
+
+## Stack
+
+| Camada | Tecnologia |
+|---|---|
+| Shell nativo | Tauri 2 (Rust) |
+| UI | React 19, TanStack Router, Tailwind 4, shadcn/ui (Radix), Motion |
+| Editor | Plate.js (headless) |
+| Estado | TanStack Store |
+| Persistência local | SQLite via `rusqlite` (WAL), FTS5 para busca |
+| Sync / Auth | Supabase (Postgres + Auth), deep link `espresso://auth/callback` |
+| Anexos | Cloudflare R2 (S3-compatible, presigned upload) |
+| Testes | Vitest (TypeScript) + `#[cfg(test)]` (Rust) |
+
+## Rodando localmente
+
+Requer [Node.js](https://nodejs.org/) (LTS), [Rust](https://rustup.rs/) e as [dependências de sistema do Tauri](https://tauri.app/start/prerequisites/) para a sua plataforma.
 
 ```bash
 npm install
+cp .env.example .env
+npm run tauri dev
+```
+
+O `.env` é inteiramente opcional: sem ele o app abre normalmente e tudo que é local funciona. Só os recursos que dependem de serviço externo (anexos no R2, login/sync no Supabase, banners do Unsplash) ficam desligados. Veja o [`.env.example`](.env.example) para o que cada variável faz.
+
+Para trabalhar só na UI, no navegador, sem compilar o Rust:
+
+```bash
 npm run dev
 ```
 
-# Building For Production
+Note que nesse modo os comandos Tauri (`invoke`) não existem, então persistência e anexos não respondem.
 
-To build this application for production:
+Se você for usar sync, aplique o schema em [`supabase/migrations/0001_sync_tables.sql`](supabase/migrations/0001_sync_tables.sql) no seu projeto Supabase. Ele já inclui as policies de Row Level Security que restringem cada linha ao seu dono.
 
-```bash
-npm run build
-```
-
-## Testing
-
-This project uses [Vitest](https://vitest.dev/) for testing. You can run the tests with:
+## Testes
 
 ```bash
 npm run test
 ```
 
-## Styling
+A cobertura é deliberadamente concentrada em **funções puras, sem efeito colateral** — as partes de maior risco: projeção de blocos (JSON do Plate → linhas indexadas), extração de links, resolução de conflito de sync e cálculo de drop no drag-and-drop. Componentes visuais não são testados: ROI baixo para um projeto solo. Os módulos Rust têm seus próprios testes inline (`cargo test` dentro de `src-tauri/`).
 
-This project uses [Tailwind CSS](https://tailwindcss.com/) for styling.
-
-### Removing Tailwind CSS
-
-If you prefer not to use Tailwind CSS:
-
-1. Remove the demo pages in `src/routes/demo/`
-2. Replace the Tailwind import in `src/styles.css` with your own styles
-3. Remove `tailwindcss()` from the plugins array in `vite.config.ts`
-4. Uninstall the packages: `npm install @tailwindcss/vite tailwindcss -D`
-
-## Linting & Formatting
-
-This project uses [eslint](https://eslint.org/) and [prettier](https://prettier.io/) for linting and formatting. Eslint is configured using [tanstack/eslint-config](https://tanstack.com/config/latest/docs/eslint). The following scripts are available:
+## Build
 
 ```bash
-npm run lint
-npm run format
-npm run check
+npm run tauri build
 ```
 
-## Routing
+Releases são geradas pelo GitHub Actions ao publicar uma tag `v*` ([`.github/workflows/release.yml`](.github/workflows/release.yml)), que builda Windows e Linux, assina os artefatos do updater e abre a release como rascunho.
 
-This project uses [TanStack Router](https://tanstack.com/router) with file-based routing. Routes are managed as files in `src/routes`.
+## Anexos e credenciais
 
-### Adding A Route
+O upload de anexos para o R2 hoje é **um recurso de desenvolvimento, não de distribuição.**
 
-To add a new route to your application just add a new file in the `./src/routes` directory.
+O motivo é arquitetural: [`src-tauri/build.rs`](src-tauri/build.rs) embute as variáveis do `.env` no binário via `cargo:rustc-env`, e o cliente assina as requisições ao R2 diretamente. Isso significa que um build feito com `R2_SECRET_KEY` preenchida carrega essa credencial em texto legível dentro do executável. Por isso o workflow de release **não** injeta as chaves do R2 — nos binários publicados o upload simplesmente não é oferecido.
 
-TanStack will automatically generate the content of the route file for you.
+O caminho correto, ainda não implementado, é o cliente pedir uma URL pré-assinada a um endpoint autenticado (uma Supabase Edge Function), sem nunca ver o secret. Até lá, não preencha `R2_SECRET_KEY` ao gerar builds que você pretende distribuir.
 
-Now that you have two routes you can use a `Link` component to navigate between them.
+A `VITE_SUPABASE_ANON_KEY` é um caso diferente e não tem esse problema: a anon key é pública por design e o acesso é controlado pelas policies de RLS no Postgres.
 
-### Adding Links
+## Estrutura
 
-To use SPA (Single Page Application) navigation you will need to import the `Link` component from `@tanstack/react-router`.
-
-```tsx
-import { Link } from '@tanstack/react-router'
+```
+src/
+  components/   UI por domínio (editor, shell, media, tags, page-appearance, ui)
+  hooks/        hooks React reutilizáveis
+  stores/       estado global (TanStack Store)
+  utils/        lógica pura de domínio + testes ao lado (arquivo.ts / arquivo.test.ts)
+  routes/       rotas file-based
+src-tauri/src/
+  commands/     comandos expostos ao frontend via invoke
+  db/           acesso ao SQLite (páginas, blocos, busca, tags, workspaces)
+  sync/         motor de sync, cliente HTTP, resolução de conflito, sessão
+  r2.rs         upload de anexos
+  unsplash.rs   busca de imagens para banner
 ```
 
-Then anywhere in your JSX you can use it like so:
+A regra que organiza tudo isso: lógica pura vive separada de efeito colateral, e nada de domínio se mistura com código de UI. Mais detalhes e o raciocínio por trás das decisões em [ARCHITECTURE.md](./ARCHITECTURE.md); o design system está em [DESIGN.md](./DESIGN.md) e o histórico de implementação por fase em [ROADMAP.md](./ROADMAP.md).
 
-```tsx
-<Link to="/about">About</Link>
-```
+## Licença
 
-This will create a link that will navigate to the `/about` route.
-
-More information on the `Link` component can be found in the [Link documentation](https://tanstack.com/router/v1/docs/framework/react/api/router/linkComponent).
-
-### Using A Layout
-
-In the File Based Routing setup the layout is located in `src/routes/__root.tsx`. Anything you add to the root route will appear in all the routes. The route content will appear in the JSX where you render `{children}` in the `shellComponent`.
-
-Here is an example layout that includes a header:
-
-```tsx
-import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
-
-export const Route = createRootRoute({
-  head: () => ({
-    meta: [
-      { charSet: 'utf-8' },
-      { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-      { title: 'My App' },
-    ],
-  }),
-  shellComponent: ({ children }) => (
-    <html lang="en">
-      <head>
-        <HeadContent />
-      </head>
-      <body>
-        <header>
-          <nav>
-            <Link to="/">Home</Link>
-            <Link to="/about">About</Link>
-          </nav>
-        </header>
-        {children}
-        <Scripts />
-      </body>
-    </html>
-  ),
-})
-```
-
-More information on layouts can be found in the [Layouts documentation](https://tanstack.com/router/latest/docs/framework/react/guide/routing-concepts#layouts).
-
-## Server Functions
-
-TanStack Start provides server functions that allow you to write server-side code that seamlessly integrates with your client components.
-
-```tsx
-import { createServerFn } from '@tanstack/react-start'
-
-const getServerTime = createServerFn({
-  method: 'GET',
-}).handler(async () => {
-  return new Date().toISOString()
-})
-
-// Use in a component
-function MyComponent() {
-  const [time, setTime] = useState('')
-
-  useEffect(() => {
-    getServerTime().then(setTime)
-  }, [])
-
-  return <div>Server time: {time}</div>
-}
-```
-
-## API Routes
-
-You can create API routes by using the `server` property in your route definitions:
-
-```tsx
-import { createFileRoute } from '@tanstack/react-router'
-import { json } from '@tanstack/react-start'
-
-export const Route = createFileRoute('/api/hello')({
-  server: {
-    handlers: {
-      GET: () => json({ message: 'Hello, World!' }),
-    },
-  },
-})
-```
-
-## Data Fetching
-
-There are multiple ways to fetch data in your application. You can use TanStack Query to fetch data from a server. But you can also use the `loader` functionality built into TanStack Router to load the data for a route before it's rendered.
-
-For example:
-
-```tsx
-import { createFileRoute } from '@tanstack/react-router'
-
-export const Route = createFileRoute('/people')({
-  loader: async () => {
-    const response = await fetch('https://swapi.dev/api/people')
-    return response.json()
-  },
-  component: PeopleComponent,
-})
-
-function PeopleComponent() {
-  const data = Route.useLoaderData()
-  return (
-    <ul>
-      {data.results.map((person) => (
-        <li key={person.name}>{person.name}</li>
-      ))}
-    </ul>
-  )
-}
-```
-
-Loaders simplify your data fetching logic dramatically. Check out more information in the [Loader documentation](https://tanstack.com/router/latest/docs/framework/react/guide/data-loading#loader-parameters).
-
-# Demo files
-
-Files prefixed with `demo` can be safely deleted. They are there to provide a starting point for you to play around with the features you've installed.
-
-# Learn More
-
-You can learn more about all of the offerings from TanStack in the [TanStack documentation](https://tanstack.com).
-
-For TanStack Start specific documentation, visit [TanStack Start](https://tanstack.com/start).
+[MIT](./LICENSE) © João Vitor
